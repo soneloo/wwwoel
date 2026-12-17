@@ -1,201 +1,58 @@
-import type { Block, Field, GlobalConfig } from 'payload'
+import type { Field, GlobalConfig } from 'payload'
 
+import { contentBlocks } from '../blocks/contentBlocks'
 import { mediaField } from '../fields/mediaField'
 import { SITE_PAGES } from '../lib/pages'
 
-const TextBlock: Block = {
-  slug: 'text',
-  labels: { singular: 'Tekst', plural: 'Teksty' },
-  fields: [{ name: 'content', type: 'richText', label: 'Treść' }],
-}
+const noImage = (_: unknown, sibling?: { image?: unknown }) => !sibling?.image
 
-const ImageBlock: Block = {
-  slug: 'image',
-  labels: { singular: 'Obraz', plural: 'Obrazy' },
-  fields: [
-    mediaField({ name: 'image', label: 'Obraz (raster lub SVG)', required: true }),
-    { name: 'caption', type: 'text', label: 'Podpis' },
-  ],
-}
+const ACTION_OPTIONS = [
+  { label: 'Brak', value: 'none' },
+  { label: 'Podstrona', value: 'internal' },
+  { label: 'Adres zewnętrzny', value: 'external' },
+  { label: 'Otwórz okno', value: 'window' },
+]
 
-const ButtonBlock: Block = {
-  slug: 'button',
-  labels: { singular: 'Przycisk', plural: 'Przyciski' },
-  fields: [
-    { name: 'label', type: 'text', label: 'Napis na przycisku', required: true },
+function actionFields(kind: 'element' | 'label'): Field[] {
+  const action = kind === 'element' ? 'action' : 'labelAction'
+  const page = kind === 'element' ? 'page' : 'labelPage'
+  const url = kind === 'element' ? 'url' : 'labelUrl'
+  const windowField = kind === 'element' ? 'window' : 'labelWindow'
+
+  return [
     {
-      name: 'action',
+      name: action,
       type: 'select',
-      label: 'Działanie',
+      label: kind === 'element' ? 'Akcja elementu' : 'Akcja napisu',
+      defaultValue: 'none',
       required: true,
-      defaultValue: 'download',
-      options: [
-        { label: 'Pobierz plik', value: 'download' },
-        { label: 'Przekierowanie', value: 'link' },
-      ],
+      options: ACTION_OPTIONS,
     },
     {
-      name: 'file',
-      type: 'upload',
-      relationTo: 'files',
-      label: 'Plik',
-      admin: {
-        condition: (_, sibling) => sibling?.action === 'download',
-      },
-    },
-    {
-      name: 'destination',
-      type: 'radio',
-      label: 'Dokąd',
-      defaultValue: 'internal',
-      options: [
-        { label: 'Podstrona', value: 'internal' },
-        { label: 'Adres zewnętrzny', value: 'external' },
-      ],
-      admin: {
-        condition: (_, sibling) => sibling?.action === 'link',
-      },
-    },
-    {
-      name: 'page',
+      name: page,
       type: 'select',
       label: 'Podstrona',
       options: [...SITE_PAGES],
-      admin: {
-        condition: (_, sibling) => sibling?.action === 'link' && sibling?.destination !== 'external',
-      },
+      admin: { condition: (_, sibling) => sibling?.[action] === 'internal' },
     },
     {
-      name: 'url',
+      name: url,
       type: 'text',
       label: 'Adres zewnętrzny',
       admin: {
         description: 'Otwiera się w nowej karcie. Najpierw pojawia się prośba o potwierdzenie.',
-        condition: (_, sibling) => sibling?.action === 'link' && sibling?.destination === 'external',
-      },
-    },
-  ],
-}
-
-const PdfBlock: Block = {
-  slug: 'pdf',
-  labels: { singular: 'PDF', plural: 'PDF-y' },
-  fields: [
-    {
-      name: 'file',
-      type: 'upload',
-      relationTo: 'publications',
-      label: 'Publikacja',
-      required: true,
-      admin: { description: 'Ten sam PDF co na liście publikacji. Nie wgrywa się go drugi raz.' },
-    },
-    {
-      name: 'height',
-      type: 'number',
-      label: 'Wysokość podglądu (px)',
-      defaultValue: 360,
-      min: 150,
-    },
-  ],
-}
-
-export const WINDOW_KEYS = ['window1', 'window2', 'window3'] as const
-
-const windowGroup = (key: (typeof WINDOW_KEYS)[number], index: number): Field => ({
-  name: key,
-  type: 'group',
-  label: `Okno ${index + 1}`,
-  fields: [
-    {
-      type: 'row',
-      fields: [
-        { name: 'label', type: 'text', label: 'Napis na elemencie', defaultValue: `element ${index + 1}` },
-        mediaField({
-          name: 'triggerImage',
-          label: 'Grafika elementu (opcjonalna)',
-        }),
-      ],
-    },
-    {
-      type: 'row',
-      admin: { className: 'trigger-size-row' },
-      fields: [
-        {
-          name: 'triggerPreset',
-          type: 'ui',
-          admin: {
-            width: '40%',
-            components: {
-              Field: '@/components/TriggerPresetField#TriggerPresetField',
-            },
-          },
-        },
-        {
-          name: 'triggerSizeValue',
-          type: 'number',
-          label: 'Rozmiar elementu',
-          min: 1,
-          defaultValue: 190,
-          admin: {
-            width: '35%',
-            step: 1,
-            description: 'Szerokość planety albo domyślnego kształtu. Nie zmienia okienka.',
-          },
-        },
-        {
-          name: 'triggerUnit',
-          type: 'select',
-          label: 'Jednostka',
-          defaultValue: 'px',
-          options: [
-            { label: 'px', value: 'px' },
-            { label: 'vw', value: 'vw' },
-            { label: 'vh', value: 'vh' },
-          ],
-          admin: { width: '25%' },
-        },
-      ],
-    },
-    {
-      type: 'row',
-      fields: [
-        { name: 'width', type: 'number', label: 'Szerokość okna (px)', defaultValue: 320, min: 160, required: true },
-        { name: 'height', type: 'number', label: 'Wysokość okna (px)', defaultValue: 360, min: 120, required: true },
-        {
-          name: 'placement',
-          type: 'select',
-          label: 'Okno pojawia się',
-          defaultValue: 'right',
-          required: true,
-          options: [
-            { label: 'Z prawej', value: 'right' },
-            { label: 'Z lewej', value: 'left' },
-            { label: 'Nad elementem', value: 'top' },
-            { label: 'Pod elementem', value: 'bottom' },
-          ],
-        },
-      ],
-    },
-    {
-      name: 'lockRatio',
-      type: 'checkbox',
-      label: 'Zablokuj proporcje',
-      defaultValue: false,
-      admin: {
-        description: 'Przy zmianie szerokości albo wysokości druga wartość przelicza się sama.',
-        components: {
-          Field: '@/components/RatioLockField#RatioLockField',
-        },
+        condition: (_, sibling) => sibling?.[action] === 'external',
       },
     },
     {
-      name: 'content',
-      type: 'blocks',
-      label: 'Zawartość okna',
-      blocks: [TextBlock, ImageBlock, PdfBlock, ButtonBlock],
+      name: windowField,
+      type: 'relationship',
+      relationTo: 'windows',
+      label: 'Okno',
+      admin: { condition: (_, sibling) => sibling?.[action] === 'window' },
     },
-  ],
-})
+  ]
+}
 
 export const Home: GlobalConfig = {
   slug: 'home',
@@ -206,11 +63,194 @@ export const Home: GlobalConfig = {
   fields: [
     { name: 'title', type: 'text', label: 'Duży tytuł', defaultValue: 'OEL' },
     {
-      type: 'tabs',
-      tabs: WINDOW_KEYS.map((key, i) => ({
-        label: `Okno ${i + 1}`,
-        fields: [windowGroup(key, i)],
-      })),
+      name: 'elements',
+      type: 'array',
+      label: 'Elementy',
+      labels: { singular: 'Element', plural: 'Elementy' },
+      admin: {
+        initCollapsed: true,
+        description:
+          'Jedna lista. Bez grafiki element jest pudełkiem z treścią. Z grafiką staje się tym obrazem. Kolejność na liście to warstwa: ostatni jest na wierzchu.',
+        components: {
+          RowLabel: '@/components/ElementRowLabel#ElementRowLabel',
+        },
+      },
+      fields: [
+        { name: 'name', type: 'text', label: 'Nazwa', required: true },
+        mediaField({
+          name: 'image',
+          label: 'Grafika (opcjonalna)',
+          admin: {
+            description: 'Jeśli jest grafika, element staje się tym obrazem. Kształt i treść pudełka są wtedy ukryte.',
+          },
+        }),
+        {
+          type: 'row',
+          admin: { className: 'trigger-size-row' },
+          fields: [
+            {
+              name: 'sizePreset',
+              type: 'ui',
+              admin: {
+                width: '40%',
+                components: {
+                  Field: '@/components/TriggerPresetField#TriggerPresetField',
+                },
+              },
+            },
+            {
+              name: 'sizeValue',
+              type: 'number',
+              label: 'Rozmiar',
+              min: 1,
+              defaultValue: 190,
+              required: true,
+              admin: {
+                width: '35%',
+                step: 1,
+                description: 'Szerokość elementu.',
+              },
+            },
+            {
+              name: 'sizeUnit',
+              type: 'select',
+              label: 'Jednostka',
+              defaultValue: 'px',
+              required: true,
+              options: [
+                { label: 'px', value: 'px' },
+                { label: 'vw', value: 'vw' },
+                { label: 'vh', value: 'vh' },
+              ],
+              admin: { width: '25%' },
+            },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'phoneX',
+              type: 'number',
+              label: 'Telefon X (%)',
+              defaultValue: 50,
+              required: true,
+              admin: { step: 1, description: 'Może być ujemne albo większe niż 100.' },
+            },
+            {
+              name: 'phoneY',
+              type: 'number',
+              label: 'Telefon Y (%)',
+              defaultValue: 50,
+              required: true,
+              admin: { step: 1 },
+            },
+            {
+              name: 'wideX',
+              type: 'number',
+              label: 'Szeroki ekran X (%)',
+              defaultValue: 50,
+              required: true,
+              admin: { step: 1 },
+            },
+            {
+              name: 'wideY',
+              type: 'number',
+              label: 'Szeroki ekran Y (%)',
+              defaultValue: 50,
+              required: true,
+              admin: { step: 1 },
+            },
+            {
+              name: 'center',
+              type: 'ui',
+              admin: {
+                components: {
+                  Field: '@/components/CenterPositionField#CenterPositionField',
+                },
+              },
+            },
+          ],
+        },
+        {
+          type: 'row',
+          admin: { condition: noImage },
+          fields: [
+            {
+              name: 'shape',
+              type: 'select',
+              label: 'Kształt',
+              defaultValue: 'rect',
+              required: true,
+              options: [
+                { label: 'Prostokąt', value: 'rect' },
+                { label: 'Koło', value: 'circle' },
+              ],
+            },
+            {
+              name: 'transparent',
+              type: 'checkbox',
+              label: 'Tło przezroczyste',
+              defaultValue: true,
+            },
+            {
+              name: 'background',
+              type: 'text',
+              label: 'Kolor tła',
+              defaultValue: '#ffffff',
+              admin: { condition: (_, sibling) => !sibling?.image && !sibling?.transparent },
+            },
+            {
+              name: 'borderColor',
+              type: 'text',
+              label: 'Kolor obramowania',
+              defaultValue: '#111111',
+            },
+            {
+              name: 'borderWidth',
+              type: 'number',
+              label: 'Grubość obramowania (px)',
+              defaultValue: 0,
+              min: 0,
+              admin: { step: 1 },
+            },
+          ],
+        },
+        {
+          name: 'content',
+          type: 'blocks',
+          label: 'Treść pudełka',
+          blocks: contentBlocks,
+          admin: {
+            condition: noImage,
+            description: 'Widoczna od razu na stronie. Znika, gdy element ma grafikę.',
+          },
+        },
+        { type: 'row', fields: actionFields('element') },
+        {
+          type: 'row',
+          fields: [
+            { name: 'label', type: 'text', label: 'Napis na środku' },
+            {
+              name: 'labelOffsetX',
+              type: 'number',
+              label: 'Przesunięcie X (px)',
+              defaultValue: 0,
+              required: true,
+              admin: { step: 1, description: 'Od środka elementu. Ujemne jest w lewo.' },
+            },
+            {
+              name: 'labelOffsetY',
+              type: 'number',
+              label: 'Przesunięcie Y (px)',
+              defaultValue: 0,
+              required: true,
+              admin: { step: 1, description: 'Od środka elementu. Dodatnie jest w dół.' },
+            },
+          ],
+        },
+        { type: 'row', fields: actionFields('label') },
+      ],
     },
   ],
 }

@@ -71,6 +71,7 @@ export interface Config {
     publications: Publication;
     media: Media;
     files: File;
+    windows: Window;
     users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -83,6 +84,7 @@ export interface Config {
     publications: PublicationsSelect<false> | PublicationsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     files: FilesSelect<false> | FilesSelect<true>;
+    windows: WindowsSelect<false> | WindowsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -221,6 +223,76 @@ export interface File {
   focalY?: number | null;
 }
 /**
+ * Dymek otwierany z elementu albo z napisu na stronie głównej.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "windows".
+ */
+export interface Window {
+  id: number;
+  name: string;
+  width: number;
+  height: number;
+  placement: 'right' | 'left' | 'top' | 'bottom';
+  content?:
+    | (
+        | {
+            content?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'text';
+          }
+        | {
+            image: number | Media;
+            caption?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'image';
+          }
+        | {
+            /**
+             * Ten sam PDF co na liście publikacji. Nie wgrywa się go drugi raz.
+             */
+            file: number | Publication;
+            height?: number | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'pdf';
+          }
+        | {
+            label: string;
+            action: 'download' | 'link';
+            file?: (number | null) | File;
+            destination?: ('internal' | 'external') | null;
+            page?: ('/' | '/galeria' | '/publikacje') | null;
+            /**
+             * Otwiera się w nowej karcie. Najpierw pojawia się prośba o potwierdzenie.
+             */
+            url?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'button';
+          }
+      )[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -285,6 +357,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'files';
         value: number | File;
+      } | null)
+    | ({
+        relationTo: 'windows';
+        value: number | Window;
       } | null)
     | ({
         relationTo: 'users';
@@ -411,6 +487,57 @@ export interface FilesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "windows_select".
+ */
+export interface WindowsSelect<T extends boolean = true> {
+  name?: T;
+  width?: T;
+  height?: T;
+  placement?: T;
+  content?:
+    | T
+    | {
+        text?:
+          | T
+          | {
+              content?: T;
+              id?: T;
+              blockName?: T;
+            };
+        image?:
+          | T
+          | {
+              image?: T;
+              caption?: T;
+              id?: T;
+              blockName?: T;
+            };
+        pdf?:
+          | T
+          | {
+              file?: T;
+              height?: T;
+              id?: T;
+              blockName?: T;
+            };
+        button?:
+          | T
+          | {
+              label?: T;
+              action?: T;
+              file?: T;
+              destination?: T;
+              page?: T;
+              url?: T;
+              id?: T;
+              blockName?: T;
+            };
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
@@ -479,219 +606,117 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 export interface Home {
   id: number;
   title?: string | null;
-  window1: {
-    label?: string | null;
-    triggerImage?: (number | null) | Media;
-    /**
-     * Szerokość planety albo domyślnego kształtu. Nie zmienia okienka.
-     */
-    triggerSizeValue?: number | null;
-    triggerUnit?: ('px' | 'vw' | 'vh') | null;
-    width: number;
-    height: number;
-    placement: 'right' | 'left' | 'top' | 'bottom';
-    /**
-     * Przy zmianie szerokości albo wysokości druga wartość przelicza się sama.
-     */
-    lockRatio?: boolean | null;
-    content?:
-      | (
-          | {
-              content?: {
-                root: {
-                  type: string;
-                  children: {
-                    type: any;
-                    version: number;
+  /**
+   * Jedna lista. Bez grafiki element jest pudełkiem z treścią. Z grafiką staje się tym obrazem. Kolejność na liście to warstwa: ostatni jest na wierzchu.
+   */
+  elements?:
+    | {
+        name: string;
+        /**
+         * Jeśli jest grafika, element staje się tym obrazem. Kształt i treść pudełka są wtedy ukryte.
+         */
+        image?: (number | null) | Media;
+        /**
+         * Szerokość elementu.
+         */
+        sizeValue: number;
+        sizeUnit: 'px' | 'vw' | 'vh';
+        /**
+         * Może być ujemne albo większe niż 100.
+         */
+        phoneX: number;
+        phoneY: number;
+        wideX: number;
+        wideY: number;
+        shape: 'rect' | 'circle';
+        transparent?: boolean | null;
+        background?: string | null;
+        borderColor?: string | null;
+        borderWidth?: number | null;
+        /**
+         * Widoczna od razu na stronie. Znika, gdy element ma grafikę.
+         */
+        content?:
+          | (
+              | {
+                  content?: {
+                    root: {
+                      type: string;
+                      children: {
+                        type: any;
+                        version: number;
+                        [k: string]: unknown;
+                      }[];
+                      direction: ('ltr' | 'rtl') | null;
+                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                      indent: number;
+                      version: number;
+                    };
                     [k: string]: unknown;
-                  }[];
-                  direction: ('ltr' | 'rtl') | null;
-                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-                  indent: number;
-                  version: number;
-                };
-                [k: string]: unknown;
-              } | null;
-              id?: string | null;
-              blockName?: string | null;
-              blockType: 'text';
-            }
-          | {
-              image: number | Media;
-              caption?: string | null;
-              id?: string | null;
-              blockName?: string | null;
-              blockType: 'image';
-            }
-          | {
-              /**
-               * Ten sam PDF co na liście publikacji. Nie wgrywa się go drugi raz.
-               */
-              file: number | Publication;
-              height?: number | null;
-              id?: string | null;
-              blockName?: string | null;
-              blockType: 'pdf';
-            }
-          | {
-              label: string;
-              action: 'download' | 'link';
-              file?: (number | null) | File;
-              destination?: ('internal' | 'external') | null;
-              page?: ('/' | '/galeria' | '/publikacje') | null;
-              /**
-               * Otwiera się w nowej karcie. Najpierw pojawia się prośba o potwierdzenie.
-               */
-              url?: string | null;
-              id?: string | null;
-              blockName?: string | null;
-              blockType: 'button';
-            }
-        )[]
-      | null;
-  };
-  window2: {
-    label?: string | null;
-    triggerImage?: (number | null) | Media;
-    /**
-     * Szerokość planety albo domyślnego kształtu. Nie zmienia okienka.
-     */
-    triggerSizeValue?: number | null;
-    triggerUnit?: ('px' | 'vw' | 'vh') | null;
-    width: number;
-    height: number;
-    placement: 'right' | 'left' | 'top' | 'bottom';
-    /**
-     * Przy zmianie szerokości albo wysokości druga wartość przelicza się sama.
-     */
-    lockRatio?: boolean | null;
-    content?:
-      | (
-          | {
-              content?: {
-                root: {
-                  type: string;
-                  children: {
-                    type: any;
-                    version: number;
-                    [k: string]: unknown;
-                  }[];
-                  direction: ('ltr' | 'rtl') | null;
-                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-                  indent: number;
-                  version: number;
-                };
-                [k: string]: unknown;
-              } | null;
-              id?: string | null;
-              blockName?: string | null;
-              blockType: 'text';
-            }
-          | {
-              image: number | Media;
-              caption?: string | null;
-              id?: string | null;
-              blockName?: string | null;
-              blockType: 'image';
-            }
-          | {
-              /**
-               * Ten sam PDF co na liście publikacji. Nie wgrywa się go drugi raz.
-               */
-              file: number | Publication;
-              height?: number | null;
-              id?: string | null;
-              blockName?: string | null;
-              blockType: 'pdf';
-            }
-          | {
-              label: string;
-              action: 'download' | 'link';
-              file?: (number | null) | File;
-              destination?: ('internal' | 'external') | null;
-              page?: ('/' | '/galeria' | '/publikacje') | null;
-              /**
-               * Otwiera się w nowej karcie. Najpierw pojawia się prośba o potwierdzenie.
-               */
-              url?: string | null;
-              id?: string | null;
-              blockName?: string | null;
-              blockType: 'button';
-            }
-        )[]
-      | null;
-  };
-  window3: {
-    label?: string | null;
-    triggerImage?: (number | null) | Media;
-    /**
-     * Szerokość planety albo domyślnego kształtu. Nie zmienia okienka.
-     */
-    triggerSizeValue?: number | null;
-    triggerUnit?: ('px' | 'vw' | 'vh') | null;
-    width: number;
-    height: number;
-    placement: 'right' | 'left' | 'top' | 'bottom';
-    /**
-     * Przy zmianie szerokości albo wysokości druga wartość przelicza się sama.
-     */
-    lockRatio?: boolean | null;
-    content?:
-      | (
-          | {
-              content?: {
-                root: {
-                  type: string;
-                  children: {
-                    type: any;
-                    version: number;
-                    [k: string]: unknown;
-                  }[];
-                  direction: ('ltr' | 'rtl') | null;
-                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-                  indent: number;
-                  version: number;
-                };
-                [k: string]: unknown;
-              } | null;
-              id?: string | null;
-              blockName?: string | null;
-              blockType: 'text';
-            }
-          | {
-              image: number | Media;
-              caption?: string | null;
-              id?: string | null;
-              blockName?: string | null;
-              blockType: 'image';
-            }
-          | {
-              /**
-               * Ten sam PDF co na liście publikacji. Nie wgrywa się go drugi raz.
-               */
-              file: number | Publication;
-              height?: number | null;
-              id?: string | null;
-              blockName?: string | null;
-              blockType: 'pdf';
-            }
-          | {
-              label: string;
-              action: 'download' | 'link';
-              file?: (number | null) | File;
-              destination?: ('internal' | 'external') | null;
-              page?: ('/' | '/galeria' | '/publikacje') | null;
-              /**
-               * Otwiera się w nowej karcie. Najpierw pojawia się prośba o potwierdzenie.
-               */
-              url?: string | null;
-              id?: string | null;
-              blockName?: string | null;
-              blockType: 'button';
-            }
-        )[]
-      | null;
-  };
+                  } | null;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'text';
+                }
+              | {
+                  image: number | Media;
+                  caption?: string | null;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'image';
+                }
+              | {
+                  /**
+                   * Ten sam PDF co na liście publikacji. Nie wgrywa się go drugi raz.
+                   */
+                  file: number | Publication;
+                  height?: number | null;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'pdf';
+                }
+              | {
+                  label: string;
+                  action: 'download' | 'link';
+                  file?: (number | null) | File;
+                  destination?: ('internal' | 'external') | null;
+                  page?: ('/' | '/galeria' | '/publikacje') | null;
+                  /**
+                   * Otwiera się w nowej karcie. Najpierw pojawia się prośba o potwierdzenie.
+                   */
+                  url?: string | null;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'button';
+                }
+            )[]
+          | null;
+        action: 'none' | 'internal' | 'external' | 'window';
+        page?: ('/' | '/galeria' | '/publikacje') | null;
+        /**
+         * Otwiera się w nowej karcie. Najpierw pojawia się prośba o potwierdzenie.
+         */
+        url?: string | null;
+        window?: (number | null) | Window;
+        label?: string | null;
+        /**
+         * Od środka elementu. Ujemne jest w lewo.
+         */
+        labelOffsetX: number;
+        /**
+         * Od środka elementu. Dodatnie jest w dół.
+         */
+        labelOffsetY: number;
+        labelAction: 'none' | 'internal' | 'external' | 'window';
+        labelPage?: ('/' | '/galeria' | '/publikacje') | null;
+        /**
+         * Otwiera się w nowej karcie. Najpierw pojawia się prośba o potwierdzenie.
+         */
+        labelUrl?: string | null;
+        labelWindow?: (number | null) | Window;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -701,17 +726,22 @@ export interface Home {
  */
 export interface HomeSelect<T extends boolean = true> {
   title?: T;
-  window1?:
+  elements?:
     | T
     | {
-        label?: T;
-        triggerImage?: T;
-        triggerSizeValue?: T;
-        triggerUnit?: T;
-        width?: T;
-        height?: T;
-        placement?: T;
-        lockRatio?: T;
+        name?: T;
+        image?: T;
+        sizeValue?: T;
+        sizeUnit?: T;
+        phoneX?: T;
+        phoneY?: T;
+        wideX?: T;
+        wideY?: T;
+        shape?: T;
+        transparent?: T;
+        background?: T;
+        borderColor?: T;
+        borderWidth?: T;
         content?:
           | T
           | {
@@ -751,108 +781,18 @@ export interface HomeSelect<T extends boolean = true> {
                     blockName?: T;
                   };
             };
-      };
-  window2?:
-    | T
-    | {
+        action?: T;
+        page?: T;
+        url?: T;
+        window?: T;
         label?: T;
-        triggerImage?: T;
-        triggerSizeValue?: T;
-        triggerUnit?: T;
-        width?: T;
-        height?: T;
-        placement?: T;
-        lockRatio?: T;
-        content?:
-          | T
-          | {
-              text?:
-                | T
-                | {
-                    content?: T;
-                    id?: T;
-                    blockName?: T;
-                  };
-              image?:
-                | T
-                | {
-                    image?: T;
-                    caption?: T;
-                    id?: T;
-                    blockName?: T;
-                  };
-              pdf?:
-                | T
-                | {
-                    file?: T;
-                    height?: T;
-                    id?: T;
-                    blockName?: T;
-                  };
-              button?:
-                | T
-                | {
-                    label?: T;
-                    action?: T;
-                    file?: T;
-                    destination?: T;
-                    page?: T;
-                    url?: T;
-                    id?: T;
-                    blockName?: T;
-                  };
-            };
-      };
-  window3?:
-    | T
-    | {
-        label?: T;
-        triggerImage?: T;
-        triggerSizeValue?: T;
-        triggerUnit?: T;
-        width?: T;
-        height?: T;
-        placement?: T;
-        lockRatio?: T;
-        content?:
-          | T
-          | {
-              text?:
-                | T
-                | {
-                    content?: T;
-                    id?: T;
-                    blockName?: T;
-                  };
-              image?:
-                | T
-                | {
-                    image?: T;
-                    caption?: T;
-                    id?: T;
-                    blockName?: T;
-                  };
-              pdf?:
-                | T
-                | {
-                    file?: T;
-                    height?: T;
-                    id?: T;
-                    blockName?: T;
-                  };
-              button?:
-                | T
-                | {
-                    label?: T;
-                    action?: T;
-                    file?: T;
-                    destination?: T;
-                    page?: T;
-                    url?: T;
-                    id?: T;
-                    blockName?: T;
-                  };
-            };
+        labelOffsetX?: T;
+        labelOffsetY?: T;
+        labelAction?: T;
+        labelPage?: T;
+        labelUrl?: T;
+        labelWindow?: T;
+        id?: T;
       };
   updatedAt?: T;
   createdAt?: T;

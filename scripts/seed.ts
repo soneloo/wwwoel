@@ -71,7 +71,7 @@ async function image(w: number, h: number, text: string, i: number) {
   })
 }
 
-for (const collection of ['items', 'publications', 'media'] as const) {
+for (const collection of ['windows', 'items', 'publications', 'media'] as const) {
   await payload.delete({ collection, where: { id: { exists: true } } })
 }
 
@@ -108,37 +108,94 @@ const paragraph = (text: string) => ({
   },
 })
 
+const chi = await payload.create({
+  collection: 'windows',
+  data: {
+    name: 'chi',
+    width: 360,
+    height: 380,
+    placement: 'right',
+    content: [
+      { blockType: 'text', content: paragraph('To jest okienko-dymek. Kliknij inne elementy — to ostatnio kliknięte jest na wierzchu.') },
+      { blockType: 'image', image: photo.id, caption: 'grafika rastrowa' },
+    ],
+  },
+})
+const earth = await payload.create({
+  collection: 'windows',
+  data: {
+    name: 'Earth',
+    width: 420,
+    height: 520,
+    placement: 'left',
+    content: [
+      { blockType: 'text', content: paragraph('Osadzony PDF — przewijaj scrollem albo strzałkami.') },
+      { blockType: 'pdf', file: embedded.id, height: 400 },
+    ],
+  },
+})
+const venus = await payload.create({
+  collection: 'windows',
+  data: {
+    name: 'Venus',
+    width: 320,
+    height: 300,
+    placement: 'bottom',
+    content: [{ blockType: 'image', image: vector.id, caption: 'SVG' }],
+  },
+})
+
 await payload.updateGlobal({
   slug: 'home',
   data: {
     title: 'OEL',
-    window1: {
-      label: 'tekst + obraz',
-      width: 360,
-      height: 380,
-      placement: 'right',
-      content: [
-        { blockType: 'text', content: paragraph('To jest okienko-dymek. Kliknij inne elementy — to ostatnio kliknięte jest na wierzchu.') },
-        { blockType: 'image', image: photo.id, caption: 'grafika rastrowa' },
-      ],
-    },
-    window2: {
-      label: 'pdf',
-      width: 420,
-      height: 520,
-      placement: 'left',
-      content: [
-        { blockType: 'text', content: paragraph('Osadzony PDF — przewijaj scrollem albo strzałkami.') },
-        { blockType: 'pdf', file: embedded.id, height: 400 },
-      ],
-    },
-    window3: {
-      label: 'wektor',
-      width: 320,
-      height: 300,
-      placement: 'bottom',
-      content: [{ blockType: 'image', image: vector.id, caption: 'SVG' }],
-    },
+    elements: [
+      {
+        name: 'chi',
+        image: photo.id,
+        sizeValue: 300,
+        sizeUnit: 'px',
+        phoneX: 12,
+        phoneY: 18,
+        wideX: 18,
+        wideY: 22,
+        action: 'window',
+        window: chi.id,
+        labelOffsetX: 0,
+        labelOffsetY: 0,
+        labelAction: 'none',
+      },
+      {
+        name: 'Earth',
+        image: photo.id,
+        sizeValue: 300,
+        sizeUnit: 'px',
+        phoneX: 50,
+        phoneY: 50,
+        wideX: 50,
+        wideY: 50,
+        action: 'window',
+        window: earth.id,
+        labelOffsetX: 0,
+        labelOffsetY: 0,
+        labelAction: 'none',
+      },
+      {
+        name: 'Venus',
+        image: vector.id,
+        sizeValue: 78,
+        sizeUnit: 'px',
+        phoneX: 86,
+        phoneY: 14,
+        wideX: 88,
+        wideY: 22,
+        action: 'window',
+        window: venus.id,
+        labelOffsetX: 0,
+        labelOffsetY: 0,
+        labelAction: 'none',
+      },
+    ],
   },
 })
 

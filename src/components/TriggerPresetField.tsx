@@ -6,9 +6,9 @@ import type { UIFieldClientComponent } from 'payload'
 import { matchTriggerPreset, TRIGGER_PRESETS } from '@/lib/triggerPresets'
 
 export const TriggerPresetField: UIFieldClientComponent = ({ path }) => {
-  const base = path.replace(/\.triggerPreset$/, '')
-  const valuePath = `${base}.triggerSizeValue`
-  const unitPath = `${base}.triggerUnit`
+  const base = path.replace(/\.sizePreset$/, '')
+  const valuePath = `${base}.sizeValue`
+  const unitPath = `${base}.sizeUnit`
 
   const dispatch = useFormFields(([, d]) => d)
   const size = useFormFields(([fields]) => fields[valuePath]?.value)

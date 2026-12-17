@@ -1,15 +1,41 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 export type Placement = 'right' | 'left' | 'top' | 'bottom'
 
-export type WindowData = {
-  key: string
-  label: string
-  triggerImage?: string | null
-  triggerSizeValue?: number | null
-  triggerSizeUnit?: string | null
+export type SceneAction =
+  | { type: 'none' }
+  | { type: 'internal'; href: string }
+  | { type: 'external'; href: string }
+  | { type: 'window'; id: number }
+
+export type SceneElement = {
+  id: string
+  name: string
+  image?: string | null
+  size: string
+  phoneX: number
+  phoneY: number
+  wideX: number
+  wideY: number
+  shape: 'rect' | 'circle'
+  transparent: boolean
+  background?: string | null
+  borderColor?: string | null
+  borderWidth?: number | null
+  body?: ReactNode
+  action: SceneAction
+  label?: string | null
+  labelOffsetX: number
+  labelOffsetY: number
+  labelAction: SceneAction
+}
+
+export type SceneWindow = {
+  id: number
+  name: string
   width: number
   height: number
   placement: Placement
@@ -18,56 +44,64 @@ export type WindowData = {
 
 const GAP = 22
 const EDGE = 8
-const MOBILE_BREAKPOINT = 640
+const SCENE_BREAKPOINT = 700
 
-export function HomeWindows({ windows }: { windows: WindowData[] }) {
+export function HomeWindows({
+  elements,
+  windows,
+}: {
+  elements: SceneElement[]
+  windows: SceneWindow[]
+}) {
   const rootRef = useRef<HTMLDivElement>(null)
-  const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({})
-  // Open windows, last = top-most.
-  const [stack, setStack] = useState<string[]>([])
+  const anchorRefs = useRef<Record<string, HTMLElement | null>>({})
+  const [stack, setStack] = useState<{ id: number; anchor: string }[]>([])
 
-  const bringToFront = useCallback((key: string) => {
-    setStack((s) => (s[s.length - 1] === key ? s : [...s.filter((k) => k !== key), key]))
+  const focusWindow = useCallback((id: number, anchor: string) => {
+    setStack((current) => {
+      const top = current[current.length - 1]
+      if (top?.id === id && top.anchor === anchor) return current.filter((item) => item.id !== id)
+      return [...current.filter((item) => item.id !== id), { id, anchor }]
+    })
   }, [])
 
-  const close = useCallback((key: string) => {
-    setStack((s) => s.filter((k) => k !== key))
+  const close = useCallback((id: number) => {
+    setStack((current) => current.filter((item) => item.id !== id))
   }, [])
 
-  const onTrigger = (key: string) => {
-    setStack((s) => (s.includes(key) ? [] : [key]))
-  }
+  const bringToFront = useCallback((id: number) => {
+    setStack((current) => {
+      const item = current.find((entry) => entry.id === id)
+      if (!item || current[current.length - 1]?.id === id) return current
+      return [...current.filter((entry) => entry.id !== id), item]
+    })
+  }, [])
 
   return (
     <div ref={rootRef} className="stage">
-      {windows.map((w, i) => (
-        <button
-          key={w.key}
-          ref={(el) => {
-            triggerRefs.current[w.key] = el
-          }}
-          type="button"
-          className={`trigger trigger--slot-${i}${w.triggerImage ? ' trigger--image' : ''}${stack.includes(w.key) ? ' is-open' : ''}`}
-          style={{ width: `${w.triggerSizeValue || 190}${w.triggerSizeUnit || 'px'}` }}
-          onClick={() => onTrigger(w.key)}
-        >
-          {w.triggerImage ? <img src={w.triggerImage} alt={w.label} /> : <span>{w.label}</span>}
-        </button>
+      {elements.map((element, index) => (
+        <SceneItem
+          key={element.id}
+          element={element}
+          layer={index + 1}
+          anchorRefs={anchorRefs}
+          onOpen={focusWindow}
+        />
       ))}
 
-      {windows.map((w) => {
-        // DOM order stays fixed; only z-index follows the stack, so open windows never remount.
-        const depth = stack.indexOf(w.key)
+      {windows.map((windowData) => {
+        const depth = stack.findIndex((item) => item.id === windowData.id)
         if (depth === -1) return null
+        const anchor = stack[depth]?.anchor ?? ''
         return (
           <Bubble
-            key={w.key}
-            data={w}
+            key={windowData.id}
+            data={windowData}
             zIndex={100 + depth}
             rootRef={rootRef}
-            trigger={triggerRefs.current[w.key] ?? null}
-            onFocus={() => bringToFront(w.key)}
-            onClose={() => close(w.key)}
+            trigger={anchorRefs.current[anchor] ?? null}
+            onFocus={() => bringToFront(windowData.id)}
+            onClose={() => close(windowData.id)}
           />
         )
       })}
@@ -75,13 +109,166 @@ export function HomeWindows({ windows }: { windows: WindowData[] }) {
   )
 }
 
-type Layout = {
-  left: number
-  top: number
-  width: number
-  height: number
-  placement: Placement
-  tail: number
+function SceneItem({
+  element,
+  layer,
+  anchorRefs,
+  onOpen,
+}: {
+  element: SceneElement
+  layer: number
+  anchorRefs: React.RefObject<Record<string, HTMLElement | null>>
+  onOpen: (id: number, anchor: string) => void
+}) {
+  const anchor = `el-${element.id}`
+  const labelAnchor = `label-${element.id}`
+  const style = {
+    ['--x' as string]: `${element.wideX}%`,
+    ['--y' as string]: `${element.wideY}%`,
+    ['--x-phone' as string]: `${element.phoneX}%`,
+    ['--y-phone' as string]: `${element.phoneY}%`,
+    ['--size' as string]: element.size,
+    ['--layer' as string]: String(layer),
+  }
+
+  return (
+    <div className="scene-item" style={style}>
+      {element.image ? (
+        <Hit
+          action={element.action}
+          anchor={anchor}
+          className="scene-hit"
+          label={element.name}
+          anchorRefs={anchorRefs}
+          onOpen={onOpen}
+        >
+          <img src={element.image} alt={element.name} />
+        </Hit>
+      ) : (
+        <Hit
+          action={element.action}
+          anchor={anchor}
+          className={`scene-hit scene-box${element.shape === 'circle' ? ' scene-box--circle' : ''}`}
+          label={element.name}
+          anchorRefs={anchorRefs}
+          onOpen={onOpen}
+          style={{
+            background: element.transparent ? 'transparent' : element.background || '#ffffff',
+            color: element.transparent ? 'var(--light)' : 'var(--ink)',
+            borderWidth: element.borderWidth ? `${element.borderWidth}px` : undefined,
+            borderStyle: element.borderWidth ? 'solid' : undefined,
+            borderColor: element.borderWidth ? element.borderColor || '#111111' : undefined,
+          }}
+        >
+          {element.body}
+        </Hit>
+      )}
+      {element.label ? (
+        <Hit
+          action={element.labelAction}
+          anchor={labelAnchor}
+          className="scene-label"
+          label={element.label}
+          anchorRefs={anchorRefs}
+          onOpen={onOpen}
+          style={{
+            ['--ox' as string]: `${element.labelOffsetX}px`,
+            ['--oy' as string]: `${element.labelOffsetY}px`,
+          }}
+        >
+          {element.label}
+        </Hit>
+      ) : null}
+    </div>
+  )
+}
+
+function Hit({
+  action,
+  anchor,
+  className,
+  label,
+  anchorRefs,
+  onOpen,
+  style,
+  children,
+}: {
+  action: SceneAction
+  anchor: string
+  className: string
+  label: string
+  anchorRefs: React.RefObject<Record<string, HTMLElement | null>>
+  onOpen: (id: number, anchor: string) => void
+  style?: React.CSSProperties
+  children: ReactNode
+}) {
+  const router = useRouter()
+  const linked = action.type !== 'none'
+  const classes = `${className}${linked ? ' is-link' : ''}`
+  const box = className.includes('scene-box')
+  const setRef = (node: HTMLElement | null) => {
+    anchorRefs.current[anchor] = node
+  }
+
+  const run = () => {
+    if (action.type === 'window') onOpen(action.id, anchor)
+    if (action.type === 'internal') router.push(action.href)
+    if (action.type === 'external') window.open(action.href, '_blank', 'noopener,noreferrer')
+  }
+
+  if (box) {
+    return (
+      <div
+        ref={setRef}
+        className={classes}
+        style={style}
+        role={linked ? 'button' : undefined}
+        tabIndex={linked ? 0 : undefined}
+        onClick={(event) => {
+          if (!linked) return
+          if (event.target instanceof Element && event.target.closest('a, button, input, textarea, select, label')) return
+          run()
+        }}
+        onKeyDown={(event) => {
+          if (!linked) return
+          if (event.key !== 'Enter' && event.key !== ' ') return
+          event.preventDefault()
+          run()
+        }}
+      >
+        {children}
+      </div>
+    )
+  }
+
+  if (action.type === 'internal' || action.type === 'external') {
+    return (
+      <a
+        ref={setRef}
+        className={classes}
+        href={action.href}
+        style={style}
+        aria-label={label}
+        {...(action.type === 'external' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      >
+        {children}
+      </a>
+    )
+  }
+
+  if (action.type === 'window') {
+    return (
+      <button ref={setRef} type="button" className={classes} style={style} aria-label={label} onClick={run}>
+        {children}
+      </button>
+    )
+  }
+
+  return (
+    <div ref={setRef} className={classes} style={style}>
+      {children}
+    </div>
+  )
 }
 
 function Bubble({
@@ -92,7 +279,7 @@ function Bubble({
   onFocus,
   onClose,
 }: {
-  data: WindowData
+  data: SceneWindow
   zIndex: number
   rootRef: React.RefObject<HTMLDivElement | null>
   trigger: HTMLElement | null
@@ -104,8 +291,14 @@ function Bubble({
   const measure = useCallback(() => {
     const root = rootRef.current
     if (!root || !trigger) return
-    setLayout(computeLayout(trigger.getBoundingClientRect(), root.getBoundingClientRect(), data))
-  }, [rootRef, trigger, data])
+    setLayout(
+      computeLayout(trigger.getBoundingClientRect(), root.getBoundingClientRect(), {
+        width: data.width,
+        height: data.height,
+        placement: data.placement,
+      }),
+    )
+  }, [rootRef, trigger, data.width, data.height, data.placement])
 
   useLayoutEffect(measure, [measure])
 
@@ -120,7 +313,7 @@ function Bubble({
     <div
       className={`bubble bubble--${layout.placement}`}
       role="dialog"
-      aria-label={data.label}
+      aria-label={data.name}
       style={{
         left: layout.left,
         top: layout.top,
@@ -140,22 +333,35 @@ function Bubble({
   )
 }
 
-function computeLayout(t: DOMRect, root: DOMRect, data: WindowData): Layout {
-  const mobile = window.innerWidth < MOBILE_BREAKPOINT
+type Layout = {
+  left: number
+  top: number
+  width: number
+  height: number
+  placement: Placement
+  tail: number
+}
+
+function computeLayout(
+  trigger: DOMRect,
+  root: DOMRect,
+  data: { width: number; height: number; placement: Placement },
+): Layout {
+  const mobile = window.innerWidth <= SCENE_BREAKPOINT
   const placement: Placement = mobile ? 'bottom' : data.placement
   const width = Math.min(data.width, root.width - EDGE * 2)
   const height = mobile ? Math.min(data.height, window.innerHeight * 0.7) : data.height
 
-  const x = t.left - root.left
-  const y = t.top - root.top
-  const cx = x + t.width / 2
-  const cy = y + t.height / 2
+  const x = trigger.left - root.left
+  const y = trigger.top - root.top
+  const cx = x + trigger.width / 2
+  const cy = y + trigger.height / 2
 
   let left: number
   let top: number
   switch (placement) {
     case 'right':
-      left = x + t.width + GAP
+      left = x + trigger.width + GAP
       top = cy - height / 2
       break
     case 'left':
@@ -168,11 +374,11 @@ function computeLayout(t: DOMRect, root: DOMRect, data: WindowData): Layout {
       break
     default:
       left = cx - width / 2
-      top = y + t.height + GAP
+      top = y + trigger.height + GAP
   }
 
   left = clamp(left, EDGE, root.width - width - EDGE)
-  top = Math.max(top, EDGE - root.top - window.scrollY)
+  top = Math.max(top, EDGE)
 
   const horizontal = placement === 'left' || placement === 'right'
   const tail = horizontal ? clamp(cy - top, 18, height - 18) : clamp(cx - left, 18, width - 18)
@@ -180,6 +386,6 @@ function computeLayout(t: DOMRect, root: DOMRect, data: WindowData): Layout {
   return { left, top, width, height, placement, tail }
 }
 
-function clamp(v: number, min: number, max: number) {
-  return Math.min(Math.max(v, min), Math.max(min, max))
+function clamp(value: number, min: number, max: number) {
+  return Math.min(Math.max(value, min), Math.max(min, max))
 }

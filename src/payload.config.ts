@@ -12,6 +12,7 @@ import { Media } from './collections/Media'
 import { Files } from './collections/Files'
 import { Publications } from './collections/Publications'
 import { Items } from './collections/Items'
+import { Windows } from './collections/Windows'
 import { Home } from './globals/Home'
 
 const filename = fileURLToPath(import.meta.url)
@@ -24,7 +25,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Items, Publications, Media, Files, Users],
+  collections: [Items, Publications, Media, Files, Windows, Users],
   globals: [Home],
   i18n: {
     supportedLanguages: { pl, en },

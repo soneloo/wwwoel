@@ -1,14 +1,14 @@
 import { RichText } from '@payloadcms/richtext-lexical/react'
 
-import type { Home } from '@/payload-types'
+import type { Window } from '@/payload-types'
 
 import { BubbleButton } from './BubbleButton'
 import { PdfViewer } from './PdfViewer'
 import { mediaUrl } from '@/lib/media'
 
-type Blocks = NonNullable<Home['window1']['content']>
+export type ContentBlocks = NonNullable<Window['content']>
 
-export function WindowContent({ blocks }: { blocks: Blocks | null | undefined }) {
+export function WindowContent({ blocks }: { blocks: ContentBlocks | null | undefined }) {
   if (!blocks?.length) return <p className="muted">(puste — uzupełnij w panelu)</p>
 
   return (

@@ -114,21 +114,45 @@ const windowGroup = (key: (typeof WINDOW_KEYS)[number], index: number): Field =>
           name: 'triggerImage',
           label: 'Grafika elementu (opcjonalna)',
         }),
+      ],
+    },
+    {
+      type: 'row',
+      admin: { className: 'trigger-size-row' },
+      fields: [
         {
-          name: 'triggerSize',
-          type: 'select',
-          label: 'Rozmiar elementu',
-          defaultValue: 'md',
-          required: true,
-          options: [
-            { label: 'Bardzo mały', value: 'xs' },
-            { label: 'Mały', value: 'sm' },
-            { label: 'Normalny', value: 'md' },
-            { label: 'Duży', value: 'lg' },
-          ],
+          name: 'triggerPreset',
+          type: 'ui',
           admin: {
-            description: 'Rozmiar planety albo domyślnego kształtu. Nie zmienia okienka.',
+            width: '40%',
+            components: {
+              Field: '@/components/TriggerPresetField#TriggerPresetField',
+            },
           },
+        },
+        {
+          name: 'triggerSizeValue',
+          type: 'number',
+          label: 'Rozmiar elementu',
+          min: 1,
+          defaultValue: 190,
+          admin: {
+            width: '35%',
+            step: 1,
+            description: 'Szerokość planety albo domyślnego kształtu. Nie zmienia okienka.',
+          },
+        },
+        {
+          name: 'triggerUnit',
+          type: 'select',
+          label: 'Jednostka',
+          defaultValue: 'px',
+          options: [
+            { label: 'px', value: 'px' },
+            { label: 'vw', value: 'vw' },
+            { label: 'vh', value: 'vh' },
+          ],
+          admin: { width: '25%' },
         },
       ],
     },

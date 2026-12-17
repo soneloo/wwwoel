@@ -1,0 +1,11 @@
+.trigger-size-row {
+  margin: 0.25rem 0 0.5rem;
+  padding: 0.85rem 0 0.35rem;
+  border-top: 1px solid var(--theme-elevation-150);
+  border-bottom: 1px solid var(--theme-elevation-150);
+
+  > .row__fields {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+}

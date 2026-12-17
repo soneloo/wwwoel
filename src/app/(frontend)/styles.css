@@ -117,17 +117,13 @@ button {
   background: var(--paper);
   border: var(--line);
   border-radius: 50% 50% 46% 54% / 55% 45% 55% 45%;
+  max-width: 90vw;
 }
 
 .trigger.is-open {
   background: var(--accent);
   color: var(--paper);
 }
-
-.trigger--xs { width: clamp(56px, 14vw, 78px); }
-.trigger--sm { width: clamp(88px, 18vw, 120px); }
-.trigger--md { width: clamp(130px, 24vw, 190px); }
-.trigger--lg { width: clamp(180px, 32vw, 300px); }
 
 .trigger--slot-0 { left: 8%; top: 8%; }
 .trigger--slot-1 { left: 50%; top: 50%; transform: translate(-50%, -50%); }
@@ -578,8 +574,6 @@ button {
     min-height: 80vh;
   }
 
-  .trigger--lg { width: clamp(140px, 46vw, 190px); }
-  .trigger--md { width: clamp(100px, 32vw, 140px); }
   .trigger--slot-0 { left: 4%; top: 6%; }
   .trigger--slot-2 { right: 4%; top: 6%; }
 

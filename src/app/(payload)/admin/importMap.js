@@ -1,5 +1,6 @@
 import { PasteMediaField as PasteMediaField_080a0ccc3d4e458f11dc7169ff6ba1a6 } from '@/components/PasteMediaField'
 import { ClipboardPasteControl as ClipboardPasteControl_2b179b74c1c328a0f043886bd2b4922c } from '@/components/ClipboardPasteControl'
+import { TriggerPresetField as TriggerPresetField_a7c8f79a51330bde9da80e1e634cdf2a } from '@/components/TriggerPresetField'
 import { RatioLockField as RatioLockField_6c29e6a8d33d43a65d301c54133917a4 } from '@/components/RatioLockField'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -30,6 +31,7 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 export const importMap = {
   "@/components/PasteMediaField#PasteMediaField": PasteMediaField_080a0ccc3d4e458f11dc7169ff6ba1a6,
   "@/components/ClipboardPasteControl#ClipboardPasteControl": ClipboardPasteControl_2b179b74c1c328a0f043886bd2b4922c,
+  "@/components/TriggerPresetField#TriggerPresetField": TriggerPresetField_a7c8f79a51330bde9da80e1e634cdf2a,
   "@/components/RatioLockField#RatioLockField": RatioLockField_6c29e6a8d33d43a65d301c54133917a4,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,

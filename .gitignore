@@ -47,6 +47,7 @@ next-env.d.ts
 *.db-wal
 *.db-shm
 /public/pdf.worker.min.mjs
+*.pdf
 
 # Playwright
 node_modules/

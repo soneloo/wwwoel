@@ -483,9 +483,10 @@ export interface Home {
     label?: string | null;
     triggerImage?: (number | null) | Media;
     /**
-     * Rozmiar planety albo domyślnego kształtu. Nie zmienia okienka.
+     * Szerokość planety albo domyślnego kształtu. Nie zmienia okienka.
      */
-    triggerSize: 'xs' | 'sm' | 'md' | 'lg';
+    triggerSizeValue?: number | null;
+    triggerUnit?: ('px' | 'vw' | 'vh') | null;
     width: number;
     height: number;
     placement: 'right' | 'left' | 'top' | 'bottom';
@@ -553,9 +554,10 @@ export interface Home {
     label?: string | null;
     triggerImage?: (number | null) | Media;
     /**
-     * Rozmiar planety albo domyślnego kształtu. Nie zmienia okienka.
+     * Szerokość planety albo domyślnego kształtu. Nie zmienia okienka.
      */
-    triggerSize: 'xs' | 'sm' | 'md' | 'lg';
+    triggerSizeValue?: number | null;
+    triggerUnit?: ('px' | 'vw' | 'vh') | null;
     width: number;
     height: number;
     placement: 'right' | 'left' | 'top' | 'bottom';
@@ -623,9 +625,10 @@ export interface Home {
     label?: string | null;
     triggerImage?: (number | null) | Media;
     /**
-     * Rozmiar planety albo domyślnego kształtu. Nie zmienia okienka.
+     * Szerokość planety albo domyślnego kształtu. Nie zmienia okienka.
      */
-    triggerSize: 'xs' | 'sm' | 'md' | 'lg';
+    triggerSizeValue?: number | null;
+    triggerUnit?: ('px' | 'vw' | 'vh') | null;
     width: number;
     height: number;
     placement: 'right' | 'left' | 'top' | 'bottom';
@@ -703,7 +706,8 @@ export interface HomeSelect<T extends boolean = true> {
     | {
         label?: T;
         triggerImage?: T;
-        triggerSize?: T;
+        triggerSizeValue?: T;
+        triggerUnit?: T;
         width?: T;
         height?: T;
         placement?: T;
@@ -753,7 +757,8 @@ export interface HomeSelect<T extends boolean = true> {
     | {
         label?: T;
         triggerImage?: T;
-        triggerSize?: T;
+        triggerSizeValue?: T;
+        triggerUnit?: T;
         width?: T;
         height?: T;
         placement?: T;
@@ -803,7 +808,8 @@ export interface HomeSelect<T extends boolean = true> {
     | {
         label?: T;
         triggerImage?: T;
-        triggerSize?: T;
+        triggerSizeValue?: T;
+        triggerUnit?: T;
         width?: T;
         height?: T;
         placement?: T;

@@ -8,7 +8,8 @@ export type WindowData = {
   key: string
   label: string
   triggerImage?: string | null
-  triggerSize?: 'xs' | 'sm' | 'md' | 'lg' | null
+  triggerSizeValue?: number | null
+  triggerSizeUnit?: string | null
   width: number
   height: number
   placement: Placement
@@ -46,7 +47,8 @@ export function HomeWindows({ windows }: { windows: WindowData[] }) {
             triggerRefs.current[w.key] = el
           }}
           type="button"
-          className={`trigger trigger--slot-${i} trigger--${w.triggerSize || 'md'}${w.triggerImage ? ' trigger--image' : ''}${stack.includes(w.key) ? ' is-open' : ''}`}
+          className={`trigger trigger--slot-${i}${w.triggerImage ? ' trigger--image' : ''}${stack.includes(w.key) ? ' is-open' : ''}`}
+          style={{ width: `${w.triggerSizeValue || 190}${w.triggerSizeUnit || 'px'}` }}
           onClick={() => onTrigger(w.key)}
         >
           {w.triggerImage ? <img src={w.triggerImage} alt={w.label} /> : <span>{w.label}</span>}

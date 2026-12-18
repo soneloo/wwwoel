@@ -619,8 +619,13 @@ export interface Home {
         /**
          * Szerokość elementu.
          */
-        sizeValue: number;
-        sizeUnit: 'px' | 'vw' | 'vh';
+        phoneSizeValue: number;
+        phoneSizeUnit: 'px' | 'vw' | 'vh';
+        /**
+         * Szerokość elementu.
+         */
+        wideSizeValue: number;
+        wideSizeUnit: 'px' | 'vw' | 'vh';
         /**
          * Może być ujemne albo większe niż 100.
          */
@@ -731,8 +736,10 @@ export interface HomeSelect<T extends boolean = true> {
     | {
         name?: T;
         image?: T;
-        sizeValue?: T;
-        sizeUnit?: T;
+        phoneSizeValue?: T;
+        phoneSizeUnit?: T;
+        wideSizeValue?: T;
+        wideSizeUnit?: T;
         phoneX?: T;
         phoneY?: T;
         wideX?: T;

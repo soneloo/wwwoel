@@ -13,6 +13,53 @@ const ACTION_OPTIONS = [
   { label: 'Otwórz okno', value: 'window' },
 ]
 
+const SIZE_UNITS = [
+  { label: 'px', value: 'px' },
+  { label: 'vw', value: 'vw' },
+  { label: 'vh', value: 'vh' },
+]
+
+function sizeRow(kind: 'phone' | 'wide', label: string): Field {
+  return {
+    type: 'row',
+    admin: { className: 'trigger-size-row' },
+    fields: [
+      {
+        name: `${kind}SizePreset`,
+        type: 'ui',
+        admin: {
+          width: '40%',
+          components: {
+            Field: '@/components/TriggerPresetField#TriggerPresetField',
+          },
+        },
+      },
+      {
+        name: `${kind}SizeValue`,
+        type: 'number',
+        label,
+        min: 1,
+        defaultValue: 190,
+        required: true,
+        admin: {
+          width: '35%',
+          step: 1,
+          description: 'Szerokość elementu.',
+        },
+      },
+      {
+        name: `${kind}SizeUnit`,
+        type: 'select',
+        label: 'Jednostka',
+        defaultValue: 'px',
+        required: true,
+        options: SIZE_UNITS,
+        admin: { width: '25%' },
+      },
+    ],
+  }
+}
+
 function actionFields(kind: 'element' | 'label'): Field[] {
   const action = kind === 'element' ? 'action' : 'labelAction'
   const page = kind === 'element' ? 'page' : 'labelPage'
@@ -84,48 +131,8 @@ export const Home: GlobalConfig = {
             description: 'Jeśli jest grafika, element staje się tym obrazem. Kształt i treść pudełka są wtedy ukryte.',
           },
         }),
-        {
-          type: 'row',
-          admin: { className: 'trigger-size-row' },
-          fields: [
-            {
-              name: 'sizePreset',
-              type: 'ui',
-              admin: {
-                width: '40%',
-                components: {
-                  Field: '@/components/TriggerPresetField#TriggerPresetField',
-                },
-              },
-            },
-            {
-              name: 'sizeValue',
-              type: 'number',
-              label: 'Rozmiar',
-              min: 1,
-              defaultValue: 190,
-              required: true,
-              admin: {
-                width: '35%',
-                step: 1,
-                description: 'Szerokość elementu.',
-              },
-            },
-            {
-              name: 'sizeUnit',
-              type: 'select',
-              label: 'Jednostka',
-              defaultValue: 'px',
-              required: true,
-              options: [
-                { label: 'px', value: 'px' },
-                { label: 'vw', value: 'vw' },
-                { label: 'vh', value: 'vh' },
-              ],
-              admin: { width: '25%' },
-            },
-          ],
-        },
+        sizeRow('phone', 'Telefon'),
+        sizeRow('wide', 'Szeroki ekran'),
         {
           type: 'row',
           fields: [

@@ -627,6 +627,7 @@ a.scene-label {
   .scene-item {
     left: var(--x-phone);
     top: var(--y-phone);
+    width: var(--size-phone);
   }
 
   .oel-header{

@@ -104,8 +104,10 @@ for (const legacy of LEGACY) {
   elements.push({
     name: legacy.name,
     image: home[`${legacy.key}_trigger_image_id`] ?? undefined,
-    sizeValue: Number(home[`${legacy.key}_trigger_size_value`] ?? 190),
-    sizeUnit: (home[`${legacy.key}_trigger_unit`] as 'px' | 'vw' | 'vh') || 'px',
+    phoneSizeValue: Number(home[`${legacy.key}_trigger_size_value`] ?? 190),
+    phoneSizeUnit: (home[`${legacy.key}_trigger_unit`] as 'px' | 'vw' | 'vh') || 'px',
+    wideSizeValue: Number(home[`${legacy.key}_trigger_size_value`] ?? 190),
+    wideSizeUnit: (home[`${legacy.key}_trigger_unit`] as 'px' | 'vw' | 'vh') || 'px',
     phoneX: legacy.phoneX,
     phoneY: legacy.phoneY,
     wideX: legacy.wideX,

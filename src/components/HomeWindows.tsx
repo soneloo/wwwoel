@@ -15,7 +15,8 @@ export type SceneElement = {
   id: string
   name: string
   image?: string | null
-  size: string
+  phoneSize: string
+  wideSize: string
   phoneX: number
   phoneY: number
   wideX: number
@@ -127,7 +128,8 @@ function SceneItem({
     ['--y' as string]: `${element.wideY}%`,
     ['--x-phone' as string]: `${element.phoneX}%`,
     ['--y-phone' as string]: `${element.phoneY}%`,
-    ['--size' as string]: element.size,
+    ['--size' as string]: element.wideSize,
+    ['--size-phone' as string]: element.phoneSize,
     ['--layer' as string]: String(layer),
   }
 

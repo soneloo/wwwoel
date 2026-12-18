@@ -106,7 +106,8 @@ button {
   position: absolute;
   left: var(--x);
   top: calc(var(--y) * var(--screen) / 100);
-  width: var(--size);
+  width: var(--size, auto);
+  height: var(--size-h, auto);
   transform: translate(-50%, -50%);
   z-index: var(--layer);
 }
@@ -149,12 +150,14 @@ a.scene-label {
 }
 
 .scene-hit img {
-  width: 100%;
-  height: auto;
+  width: var(--img-w, 100%);
+  height: var(--img-h, auto);
+  object-fit: contain;
 }
 
 .scene-box {
   width: 100%;
+  height: 100%;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -170,7 +173,7 @@ a.scene-label {
 }
 
 .scene-box--circle {
-  aspect-ratio: 1;
+  aspect-ratio: var(--box-ratio, 1);
   border-radius: 50%;
   overflow: hidden;
 }
@@ -635,7 +638,17 @@ a.scene-label {
   .scene-item {
     left: var(--x-phone);
     top: calc(var(--y-phone) * var(--screen) / 100);
-    width: var(--size-phone);
+    width: var(--size-phone, auto);
+    height: var(--size-h-phone, auto);
+  }
+
+  .scene-hit img {
+    width: var(--img-w-phone, var(--img-w, 100%));
+    height: var(--img-h-phone, var(--img-h, auto));
+  }
+
+  .scene-box--circle {
+    aspect-ratio: var(--box-ratio-phone, var(--box-ratio, 1));
   }
 
   .oel-header{

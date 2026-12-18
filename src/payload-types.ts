@@ -607,45 +607,48 @@ export interface Home {
   id: number;
   title?: string | null;
   /**
-   * Jedna lista. Bez grafiki element jest pudełkiem z treścią. Z grafiką staje się tym obrazem. Kolejność na liście to warstwa: ostatni jest na wierzchu.
+   * Kolejność na liście to warstwa: ostatni jest na wierzchu.
    */
   elements?:
     | {
+        kind: 'graphic' | 'content';
         name: string;
-        /**
-         * Jeśli jest grafika, element staje się tym obrazem. Kształt i treść pudełka są wtedy ukryte.
-         */
-        image?: (number | null) | Media;
-        /**
-         * Szerokość elementu.
-         */
-        phoneSizeValue: number;
-        phoneSizeUnit: 'px' | 'vw' | 'vh';
-        /**
-         * Szerokość elementu.
-         */
-        wideSizeValue: number;
-        wideSizeUnit: 'px' | 'vw' | 'vh';
-        /**
-         * Może być ujemne albo większe niż 100.
-         */
-        phoneX: number;
-        /**
-         * 100 to dół pierwszego ekranu. Większa liczba schodzi niżej.
-         */
-        phoneY: number;
-        wideX: number;
-        /**
-         * 100 to dół pierwszego ekranu. Większa liczba schodzi niżej.
-         */
-        wideY: number;
         shape: 'rect' | 'circle';
         transparent?: boolean | null;
         background?: string | null;
         borderColor?: string | null;
         borderWidth?: number | null;
+        action?: ('none' | 'internal' | 'external' | 'window') | null;
+        page?: ('/' | '/galeria' | '/publikacje') | null;
         /**
-         * Widoczna od razu na stronie. Znika, gdy element ma grafikę.
+         * Nowa karta, po potwierdzeniu.
+         */
+        url?: string | null;
+        window?: (number | null) | Window;
+        image?: (number | null) | Media;
+        phoneX: number;
+        phoneY: number;
+        wideX: number;
+        wideY: number;
+        phoneWidth?: number | null;
+        phoneHeight?: number | null;
+        phoneSizeUnit: 'px' | 'vw' | 'vh';
+        wideWidth?: number | null;
+        wideHeight?: number | null;
+        wideSizeUnit: 'px' | 'vw' | 'vh';
+        showLabel?: boolean | null;
+        label?: string | null;
+        labelOffsetX?: number | null;
+        labelOffsetY?: number | null;
+        labelAction?: ('none' | 'internal' | 'external' | 'window') | null;
+        labelPage?: ('/' | '/galeria' | '/publikacje') | null;
+        /**
+         * Nowa karta, po potwierdzeniu.
+         */
+        labelUrl?: string | null;
+        labelWindow?: (number | null) | Window;
+        /**
+         * Widoczna od razu na stronie.
          */
         content?:
           | (
@@ -702,29 +705,6 @@ export interface Home {
                 }
             )[]
           | null;
-        action: 'none' | 'internal' | 'external' | 'window';
-        page?: ('/' | '/galeria' | '/publikacje') | null;
-        /**
-         * Otwiera się w nowej karcie. Najpierw pojawia się prośba o potwierdzenie.
-         */
-        url?: string | null;
-        window?: (number | null) | Window;
-        label?: string | null;
-        /**
-         * Od środka elementu. Ujemne jest w lewo.
-         */
-        labelOffsetX: number;
-        /**
-         * Od środka elementu. Dodatnie jest w dół.
-         */
-        labelOffsetY: number;
-        labelAction: 'none' | 'internal' | 'external' | 'window';
-        labelPage?: ('/' | '/galeria' | '/publikacje') | null;
-        /**
-         * Otwiera się w nowej karcie. Najpierw pojawia się prośba o potwierdzenie.
-         */
-        labelUrl?: string | null;
-        labelWindow?: (number | null) | Window;
         id?: string | null;
       }[]
     | null;
@@ -740,21 +720,36 @@ export interface HomeSelect<T extends boolean = true> {
   elements?:
     | T
     | {
+        kind?: T;
         name?: T;
-        image?: T;
-        phoneSizeValue?: T;
-        phoneSizeUnit?: T;
-        wideSizeValue?: T;
-        wideSizeUnit?: T;
-        phoneX?: T;
-        phoneY?: T;
-        wideX?: T;
-        wideY?: T;
         shape?: T;
         transparent?: T;
         background?: T;
         borderColor?: T;
         borderWidth?: T;
+        action?: T;
+        page?: T;
+        url?: T;
+        window?: T;
+        image?: T;
+        phoneX?: T;
+        phoneY?: T;
+        wideX?: T;
+        wideY?: T;
+        phoneWidth?: T;
+        phoneHeight?: T;
+        phoneSizeUnit?: T;
+        wideWidth?: T;
+        wideHeight?: T;
+        wideSizeUnit?: T;
+        showLabel?: T;
+        label?: T;
+        labelOffsetX?: T;
+        labelOffsetY?: T;
+        labelAction?: T;
+        labelPage?: T;
+        labelUrl?: T;
+        labelWindow?: T;
         content?:
           | T
           | {
@@ -794,17 +789,6 @@ export interface HomeSelect<T extends boolean = true> {
                     blockName?: T;
                   };
             };
-        action?: T;
-        page?: T;
-        url?: T;
-        window?: T;
-        label?: T;
-        labelOffsetX?: T;
-        labelOffsetY?: T;
-        labelAction?: T;
-        labelPage?: T;
-        labelUrl?: T;
-        labelWindow?: T;
         id?: T;
       };
   updatedAt?: T;

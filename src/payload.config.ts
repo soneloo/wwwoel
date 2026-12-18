@@ -14,6 +14,7 @@ import { Publications } from './collections/Publications'
 import { Items } from './collections/Items'
 import { Windows } from './collections/Windows'
 import { Home } from './globals/Home'
+import { TextColorFeature } from './lexical/textColor/feature.server'
 import { WindowTriggerFeature } from './lexical/windowTrigger/feature.server'
 
 const filename = fileURLToPath(import.meta.url)
@@ -33,7 +34,7 @@ export default buildConfig({
     fallbackLanguage: 'pl',
   },
   editor: lexicalEditor({
-    features: ({ defaultFeatures }) => [...defaultFeatures, WindowTriggerFeature()],
+    features: ({ defaultFeatures }) => [...defaultFeatures, TextColorFeature(), WindowTriggerFeature()],
   }),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

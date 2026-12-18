@@ -30,20 +30,27 @@ export default async function HomePage() {
     id: element.id || `element-${index}`,
     name: element.name,
     image: mediaUrl(element.image),
-    phoneSize: `${element.phoneSizeValue || 190}${element.phoneSizeUnit || 'px'}`,
-    wideSize: `${element.wideSizeValue || 190}${element.wideSizeUnit || 'px'}`,
+    graphic: element.kind !== 'content',
+    phoneSize: cssLength(element.phoneWidth, element.phoneSizeUnit),
+    phoneSizeH: cssLength(element.phoneHeight, element.phoneSizeUnit),
+    wideSize: cssLength(element.wideWidth, element.wideSizeUnit),
+    wideSizeH: cssLength(element.wideHeight, element.wideSizeUnit),
+    phoneImgW: element.phoneWidth == null ? 'auto' : '100%',
+    phoneImgH: element.phoneHeight == null ? 'auto' : '100%',
+    wideImgW: element.wideWidth == null ? 'auto' : '100%',
+    wideImgH: element.wideHeight == null ? 'auto' : '100%',
     phoneX: element.phoneX,
     phoneY: element.phoneY,
     wideX: element.wideX,
     wideY: element.wideY,
     shape: element.shape || 'rect',
-    transparent: element.transparent !== false,
+    transparent: element.transparent === true,
     background: element.background,
     borderColor: element.borderColor,
     borderWidth: element.borderWidth,
-    body: element.image ? undefined : <WindowContent blocks={element.content as ContentBlocks | null} />,
+    body: element.kind === 'content' ? <WindowContent blocks={element.content as ContentBlocks | null} /> : undefined,
     action: resolveAction(element.action, element.page, element.url, element.window),
-    label: element.label,
+    label: element.kind === 'content' || element.showLabel !== true ? null : element.label,
     labelOffsetX: element.labelOffsetX ?? 0,
     labelOffsetY: element.labelOffsetY ?? 0,
     labelAction: resolveAction(element.labelAction, element.labelPage, element.labelUrl, element.labelWindow),
@@ -123,6 +130,11 @@ function remember(windows: Map<number, SceneWindow>, value: Element['window']) {
     placement: value.placement ?? 'right',
     body: <WindowContent blocks={value.content} />,
   })
+}
+
+function cssLength(value: number | null | undefined, unit: string | null | undefined) {
+  if (value == null || !Number.isFinite(value)) return 'auto'
+  return `${value}${unit || 'px'}`
 }
 
 function resolveAction(

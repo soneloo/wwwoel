@@ -8,7 +8,7 @@ import { matchTriggerPreset, TRIGGER_PRESETS } from '@/lib/triggerPresets'
 export const TriggerPresetField: UIFieldClientComponent = ({ path }) => {
   const kind = path.endsWith('.phoneSizePreset') ? 'phone' : 'wide'
   const base = path.replace(/\.(phone|wide)SizePreset$/, '')
-  const valuePath = `${base}.${kind}SizeValue`
+  const valuePath = `${base}.${kind}Width`
   const unitPath = `${base}.${kind}SizeUnit`
 
   const dispatch = useFormFields(([, d]) => d)
@@ -20,13 +20,10 @@ export const TriggerPresetField: UIFieldClientComponent = ({ path }) => {
     <SelectInput
       path={path}
       name={path}
-      label="Preset"
-      description="Zapisuje się tylko liczba i jednostka. Preset zaznacza się sam, gdy wartość mu odpowiada."
+      label="Rozmiar"
+      placeholder="Własny"
       value={match?.value ?? ''}
-      options={[
-        { label: 'wybierz z listy', value: '' },
-        ...TRIGGER_PRESETS.map((preset) => ({ label: preset.label, value: preset.value })),
-      ]}
+      options={TRIGGER_PRESETS.map((preset) => ({ label: preset.label, value: preset.value }))}
       onChange={(option) => {
         const picked = Array.isArray(option) ? option[0]?.value : option?.value
         const preset = TRIGGER_PRESETS.find((item) => item.value === picked)

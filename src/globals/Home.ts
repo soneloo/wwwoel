@@ -1,10 +1,20 @@
 import type { Field, GlobalConfig } from 'payload'
 
 import { contentBlocks } from '../blocks/contentBlocks'
+import { colorField } from '../fields/colorField'
 import { mediaField } from '../fields/mediaField'
 import { SITE_PAGES } from '../lib/pages'
 
-const noImage = (_: unknown, sibling?: { image?: unknown }) => !sibling?.image
+type Sibling = {
+  kind?: string
+  transparent?: boolean
+  action?: string
+  labelAction?: string
+  showLabel?: boolean
+}
+
+const isGraphic = (_: unknown, sibling?: Sibling) => sibling?.kind !== 'content'
+const isContent = (_: unknown, sibling?: Sibling) => sibling?.kind === 'content'
 
 const ACTION_OPTIONS = [
   { label: 'Brak', value: 'none' },
@@ -19,33 +29,33 @@ const SIZE_UNITS = [
   { label: 'vh', value: 'vh' },
 ]
 
-function sizeRow(kind: 'phone' | 'wide', label: string): Field {
+function sizeRow(kind: 'phone' | 'wide'): Field {
   return {
     type: 'row',
-    admin: { className: 'trigger-size-row' },
+    admin: { className: `element-section trigger-size-row element-size--${kind}` },
     fields: [
       {
         name: `${kind}SizePreset`,
         type: 'ui',
         admin: {
-          width: '40%',
           components: {
             Field: '@/components/TriggerPresetField#TriggerPresetField',
           },
         },
       },
       {
-        name: `${kind}SizeValue`,
+        name: `${kind}Width`,
         type: 'number',
-        label,
+        label: 'Szerokość',
         min: 1,
-        defaultValue: 190,
-        required: true,
-        admin: {
-          width: '35%',
-          step: 1,
-          description: 'Szerokość elementu.',
-        },
+        admin: { width: '7rem', step: 1, placeholder: 'auto', className: 'size-axis' },
+      },
+      {
+        name: `${kind}Height`,
+        type: 'number',
+        label: 'Wysokość',
+        min: 1,
+        admin: { width: '7rem', step: 1, placeholder: 'auto', className: 'size-axis' },
       },
       {
         name: `${kind}SizeUnit`,
@@ -54,7 +64,7 @@ function sizeRow(kind: 'phone' | 'wide', label: string): Field {
         defaultValue: 'px',
         required: true,
         options: SIZE_UNITS,
-        admin: { width: '25%' },
+        admin: { width: '10.5rem' },
       },
     ],
   }
@@ -65,30 +75,42 @@ function actionFields(kind: 'element' | 'label'): Field[] {
   const page = kind === 'element' ? 'page' : 'labelPage'
   const url = kind === 'element' ? 'url' : 'labelUrl'
   const windowField = kind === 'element' ? 'window' : 'labelWindow'
+  const actionClass = kind === 'element' ? 'identity-action' : 'label-action-kind'
+  const targetClass = kind === 'element' ? 'identity-target' : 'label-action-target'
+  const visible = (sibling?: Sibling) => kind === 'element' || sibling?.showLabel === true
 
   return [
     {
       name: action,
       type: 'select',
-      label: kind === 'element' ? 'Akcja elementu' : 'Akcja napisu',
+      label: 'Akcja',
       defaultValue: 'none',
       required: true,
       options: ACTION_OPTIONS,
+      admin: {
+        width: '12rem',
+        className: actionClass,
+        condition: (_, sibling) => visible(sibling),
+      },
     },
     {
       name: page,
       type: 'select',
       label: 'Podstrona',
       options: [...SITE_PAGES],
-      admin: { condition: (_, sibling) => sibling?.[action] === 'internal' },
+      admin: {
+        className: targetClass,
+        condition: (_, sibling) => visible(sibling) && sibling?.[action] === 'internal',
+      },
     },
     {
       name: url,
       type: 'text',
       label: 'Adres zewnętrzny',
       admin: {
-        description: 'Otwiera się w nowej karcie. Najpierw pojawia się prośba o potwierdzenie.',
-        condition: (_, sibling) => sibling?.[action] === 'external',
+        className: targetClass,
+        description: 'Nowa karta, po potwierdzeniu.',
+        condition: (_, sibling) => visible(sibling) && sibling?.[action] === 'external',
       },
     },
     {
@@ -96,9 +118,27 @@ function actionFields(kind: 'element' | 'label'): Field[] {
       type: 'relationship',
       relationTo: 'windows',
       label: 'Okno',
-      admin: { condition: (_, sibling) => sibling?.[action] === 'window' },
+      admin: {
+        className: targetClass,
+        condition: (_, sibling) => visible(sibling) && sibling?.[action] === 'window',
+      },
     },
   ]
+}
+
+function axis(name: string, layout: 'phone' | 'wide'): Field {
+  return {
+    name,
+    type: 'number',
+    label: name.endsWith('X') ? 'X' : 'Y',
+    defaultValue: 50,
+    required: true,
+    admin: {
+      width: '6rem',
+      step: 1,
+      className: `element-axis element-axis--${layout}`,
+    },
+  }
 }
 
 export const Home: GlobalConfig = {
@@ -108,15 +148,18 @@ export const Home: GlobalConfig = {
     read: () => true,
   },
   fields: [
-    { name: 'title', type: 'text', label: 'Duży tytuł', defaultValue: 'OEL' },
     {
-      name: 'scenePreview',
-      type: 'ui',
-      admin: {
-        components: {
-          Field: '@/components/ScenePreviewField#ScenePreviewField',
+      type: 'row',
+      admin: { className: 'home-title' },
+      fields: [
+        {
+          name: 'title',
+          type: 'text',
+          label: 'Duży tytuł',
+          defaultValue: 'OEL',
+          admin: { width: '16rem' },
         },
-      },
+      ],
     },
     {
       name: 'elements',
@@ -124,112 +167,188 @@ export const Home: GlobalConfig = {
       label: 'Elementy',
       labels: { singular: 'Element', plural: 'Elementy' },
       admin: {
+        className: 'home-elements',
         initCollapsed: true,
-        description:
-          'Jedna lista. Bez grafiki element jest pudełkiem z treścią. Z grafiką staje się tym obrazem. Kolejność na liście to warstwa: ostatni jest na wierzchu.',
+        description: 'Kolejność na liście to warstwa: ostatni jest na wierzchu.',
         components: {
           RowLabel: '@/components/ElementRowLabel#ElementRowLabel',
+          afterInput: ['@/components/AddElementKind#AddElementKind'],
+          beforeInput: ['@/components/ConfirmElementRemove#ConfirmElementRemove'],
         },
       },
       fields: [
-        { name: 'name', type: 'text', label: 'Nazwa', required: true },
-        mediaField({
-          name: 'image',
-          label: 'Grafika (opcjonalna)',
-          admin: {
-            description: 'Jeśli jest grafika, element staje się tym obrazem. Kształt i treść pudełka są wtedy ukryte.',
-          },
-        }),
-        sizeRow('phone', 'Telefon'),
-        sizeRow('wide', 'Szeroki ekran'),
         {
           type: 'row',
+          admin: { className: 'element-section element-identity' },
           fields: [
             {
-              name: 'phoneX',
-              type: 'number',
-              label: 'Telefon X (%)',
-              defaultValue: 50,
+              name: 'kind',
+              type: 'select',
+              label: 'Rodzaj',
+              defaultValue: 'graphic',
               required: true,
-              admin: { step: 1, description: 'Może być ujemne albo większe niż 100.' },
+              options: [
+                { label: 'Graficzny', value: 'graphic' },
+                { label: 'Treść', value: 'content' },
+              ],
+              admin: { hidden: true },
             },
             {
-              name: 'phoneY',
-              type: 'number',
-              label: 'Telefon Y (%)',
-              defaultValue: 50,
+              name: 'name',
+              type: 'text',
+              label: 'Nazwa',
               required: true,
-              admin: { step: 1, description: '100 to dół pierwszego ekranu. Większa liczba schodzi niżej.' },
+              admin: { width: '12rem', className: 'identity-name' },
             },
             {
-              name: 'wideX',
-              type: 'number',
-              label: 'Szeroki ekran X (%)',
-              defaultValue: 50,
-              required: true,
-              admin: { step: 1 },
-            },
-            {
-              name: 'wideY',
-              type: 'number',
-              label: 'Szeroki ekran Y (%)',
-              defaultValue: 50,
-              required: true,
-              admin: { step: 1, description: '100 to dół pierwszego ekranu. Większa liczba schodzi niżej.' },
-            },
-            {
-              name: 'center',
-              type: 'ui',
-              admin: {
-                components: {
-                  Field: '@/components/CenterPositionField#CenterPositionField',
+              type: 'row',
+              admin: { className: 'element-shape', condition: isContent },
+              fields: [
+                {
+                  name: 'shape',
+                  type: 'select',
+                  label: 'Kształt',
+                  defaultValue: 'rect',
+                  required: true,
+                  options: [
+                    { label: 'Prostokąt', value: 'rect' },
+                    { label: 'Koło', value: 'circle' },
+                  ],
+                  admin: { width: '13rem', className: 'shape-select' },
                 },
-              },
+                {
+                  name: 'transparent',
+                  type: 'checkbox',
+                  label: 'Tło przezroczyste',
+                  defaultValue: false,
+                  admin: { width: '11rem' },
+                },
+              ],
             },
+            {
+              type: 'row',
+              admin: { className: 'element-shape-colors', condition: isContent },
+              fields: [
+                colorField({
+                  name: 'background',
+                  label: 'Kolor tła',
+                  defaultValue: '#ffffff',
+                  admin: {
+                    width: '12rem',
+                    condition: (_, sibling) => sibling?.kind === 'content' && !sibling?.transparent,
+                  },
+                }),
+                colorField({
+                  name: 'borderColor',
+                  label: 'Kolor obrysu',
+                  defaultValue: '#111111',
+                  admin: { width: '12rem' },
+                }),
+                {
+                  name: 'borderWidth',
+                  type: 'number',
+                  label: 'Obrys (px)',
+                  defaultValue: 0,
+                  min: 0,
+                  admin: { width: '7rem', step: 1 },
+                },
+              ],
+            },
+            ...actionFields('element'),
+            mediaField({
+              name: 'image',
+              label: 'Grafika',
+              admin: {
+                className: 'element-media',
+                condition: isGraphic,
+              },
+            }),
           ],
         },
         {
           type: 'row',
-          admin: { condition: noImage },
+          admin: { className: 'element-section element-position' },
           fields: [
             {
-              name: 'shape',
-              type: 'select',
-              label: 'Kształt',
-              defaultValue: 'rect',
-              required: true,
-              options: [
-                { label: 'Prostokąt', value: 'rect' },
-                { label: 'Koło', value: 'circle' },
+              name: 'preview',
+              type: 'ui',
+              admin: {
+                components: {
+                  Field: '@/components/ScenePreviewField#ScenePreviewField',
+                },
+              },
+            },
+            {
+              type: 'row',
+              admin: { className: 'element-coords' },
+              fields: [
+                axis('phoneX', 'phone'),
+                axis('phoneY', 'phone'),
+                axis('wideX', 'wide'),
+                axis('wideY', 'wide'),
+                {
+                  name: 'center',
+                  type: 'ui',
+                  admin: {
+                    components: {
+                      Field: '@/components/CenterPositionField#CenterPositionField',
+                    },
+                  },
+                },
               ],
             },
+          ],
+        },
+        sizeRow('phone'),
+        sizeRow('wide'),
+        {
+          type: 'row',
+          admin: { className: 'element-section element-label', condition: isGraphic },
+          fields: [
             {
-              name: 'transparent',
+              name: 'showLabel',
               type: 'checkbox',
-              label: 'Tło przezroczyste',
-              defaultValue: true,
+              label: 'Tekst na środku',
+              defaultValue: false,
+              admin: { width: '12rem', className: 'label-toggle' },
             },
             {
-              name: 'background',
+              name: 'label',
               type: 'text',
-              label: 'Kolor tła',
-              defaultValue: '#ffffff',
-              admin: { condition: (_, sibling) => !sibling?.image && !sibling?.transparent },
+              label: 'Tekst',
+              admin: {
+                width: '12rem',
+                className: 'label-text',
+                condition: (_, sibling) => sibling?.showLabel === true,
+              },
             },
             {
-              name: 'borderColor',
-              type: 'text',
-              label: 'Kolor obramowania',
-              defaultValue: '#111111',
-            },
-            {
-              name: 'borderWidth',
+              name: 'labelOffsetX',
               type: 'number',
-              label: 'Grubość obramowania (px)',
+              label: 'X (px)',
               defaultValue: 0,
-              min: 0,
-              admin: { step: 1 },
+              required: true,
+              admin: {
+                width: '6rem',
+                step: 1,
+                className: 'label-offset',
+                condition: (_, sibling) => sibling?.showLabel === true,
+              },
             },
+            {
+              name: 'labelOffsetY',
+              type: 'number',
+              label: 'Y (px)',
+              defaultValue: 0,
+              required: true,
+              admin: {
+                width: '6rem',
+                step: 1,
+                className: 'label-offset',
+                condition: (_, sibling) => sibling?.showLabel === true,
+              },
+            },
+            ...actionFields('label'),
           ],
         },
         {
@@ -238,34 +357,10 @@ export const Home: GlobalConfig = {
           label: 'Treść pudełka',
           blocks: contentBlocks,
           admin: {
-            condition: noImage,
-            description: 'Widoczna od razu na stronie. Znika, gdy element ma grafikę.',
+            condition: isContent,
+            description: 'Widoczna od razu na stronie.',
           },
         },
-        { type: 'row', fields: actionFields('element') },
-        {
-          type: 'row',
-          fields: [
-            { name: 'label', type: 'text', label: 'Napis na środku' },
-            {
-              name: 'labelOffsetX',
-              type: 'number',
-              label: 'Przesunięcie X (px)',
-              defaultValue: 0,
-              required: true,
-              admin: { step: 1, description: 'Od środka elementu. Ujemne jest w lewo.' },
-            },
-            {
-              name: 'labelOffsetY',
-              type: 'number',
-              label: 'Przesunięcie Y (px)',
-              defaultValue: 0,
-              required: true,
-              admin: { step: 1, description: 'Od środka elementu. Dodatnie jest w dół.' },
-            },
-          ],
-        },
-        { type: 'row', fields: actionFields('label') },
       ],
     },
   ],

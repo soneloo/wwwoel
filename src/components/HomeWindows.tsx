@@ -16,7 +16,14 @@ export type SceneElement = {
   name: string
   image?: string | null
   phoneSize: string
+  phoneSizeH: string
   wideSize: string
+  wideSizeH: string
+  phoneImgW: string
+  phoneImgH: string
+  wideImgW: string
+  wideImgH: string
+  graphic: boolean
   phoneX: number
   phoneY: number
   wideX: number
@@ -174,13 +181,21 @@ function SceneItem({
     ['--x-phone' as string]: `${element.phoneX}%`,
     ['--y-phone' as string]: String(element.phoneY),
     ['--size' as string]: element.wideSize,
+    ['--size-h' as string]: element.wideSizeH,
     ['--size-phone' as string]: element.phoneSize,
+    ['--size-h-phone' as string]: element.phoneSizeH,
+    ['--img-w' as string]: element.wideImgW,
+    ['--img-h' as string]: element.wideImgH,
+    ['--img-w-phone' as string]: element.phoneImgW,
+    ['--img-h-phone' as string]: element.phoneImgH,
+    ['--box-ratio' as string]: element.wideSizeH === 'auto' ? '1' : 'auto',
+    ['--box-ratio-phone' as string]: element.phoneSizeH === 'auto' ? '1' : 'auto',
     ['--layer' as string]: String(layer),
   }
 
   return (
     <div className="scene-item" style={style}>
-      {element.image ? (
+      {element.graphic && element.image ? (
         <Hit
           action={element.action}
           anchor={anchor}
@@ -210,7 +225,7 @@ function SceneItem({
           {element.body}
         </Hit>
       )}
-      {element.label ? (
+      {element.graphic && element.label ? (
         <Hit
           action={element.labelAction}
           anchor={labelAnchor}

@@ -4,12 +4,22 @@ import { RichText, type JSXConvertersFunction } from '@payloadcms/richtext-lexic
 import type { SerializedLexicalNode } from 'lexical'
 import { useContext, type ReactNode } from 'react'
 
+import { colorFromStyle } from '@/lexical/textColor/color'
+
 import { WindowOpenContext } from './HomeWindows'
 
 type Data = Parameters<typeof RichText>[0]['data']
 
 const converters: JSXConvertersFunction = ({ defaultConverters }) => ({
   ...defaultConverters,
+  text: (args) => {
+    const convert = defaultConverters.text
+    const rendered = typeof convert === 'function' ? convert(args) : args.node.text
+    const style = 'style' in args.node && typeof args.node.style === 'string' ? args.node.style : ''
+    const color = colorFromStyle(style)
+    if (!color) return rendered
+    return <span style={{ color }}>{rendered}</span>
+  },
   'window-trigger': ({ node, nodesToJSX }) => {
     const trigger = node as { children?: SerializedLexicalNode[]; fields?: { window?: unknown } }
     const windowId = windowIdOf(trigger.fields?.window)

@@ -62,10 +62,11 @@ function WindowTriggerPlugin() {
     <FieldsDrawer
       featureKey="windowTrigger"
       schemaPath={schemaPath}
+      schemaPathSuffix="fields"
       drawerSlug={drawerSlug}
       drawerTitle="Otwórz okno"
       handleDrawerSubmit={(_fields, data) => {
-        const windowId = windowIdFromDrawer(data.window)
+        const windowId = windowIdFromDrawer(data?.window)
         if (!windowId) return
         editor.update(() => {
           $toggleWindowTrigger({ window: windowId })

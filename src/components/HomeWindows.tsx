@@ -45,7 +45,12 @@ export type SceneWindow = {
 
 const GAP = 22
 const EDGE = 8
+const SCENE_TAIL = 64
 const SCENE_BREAKPOINT = 700
+
+function firstScreenHeight() {
+  return window.innerHeight * (window.matchMedia(`(max-width: ${SCENE_BREAKPOINT}px)`).matches ? 0.8 : 0.7)
+}
 
 export function HomeWindows({
   elements,
@@ -77,6 +82,32 @@ export function HomeWindows({
       return [...current.filter((entry) => entry.id !== id), item]
     })
   }, [])
+
+  useLayoutEffect(() => {
+    const root = rootRef.current
+    if (!root) return
+
+    const fit = () => {
+      const screen = firstScreenHeight()
+      let bottom = screen
+      for (const node of root.querySelectorAll<HTMLElement>('.scene-item')) {
+        bottom = Math.max(bottom, node.offsetTop + node.offsetHeight / 2 + SCENE_TAIL)
+      }
+      const next = `${Math.ceil(bottom)}px`
+      if (root.style.minHeight !== next) root.style.minHeight = next
+    }
+
+    fit()
+    const observer = new ResizeObserver(fit)
+    observer.observe(root)
+    for (const node of root.querySelectorAll('.scene-item')) observer.observe(node)
+    window.addEventListener('resize', fit)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', fit)
+      root.style.minHeight = ''
+    }
+  }, [elements])
 
   return (
     <div ref={rootRef} className="stage">
@@ -125,9 +156,9 @@ function SceneItem({
   const labelAnchor = `label-${element.id}`
   const style = {
     ['--x' as string]: `${element.wideX}%`,
-    ['--y' as string]: `${element.wideY}%`,
+    ['--y' as string]: String(element.wideY),
     ['--x-phone' as string]: `${element.phoneX}%`,
-    ['--y-phone' as string]: `${element.phoneY}%`,
+    ['--y-phone' as string]: String(element.phoneY),
     ['--size' as string]: element.wideSize,
     ['--size-phone' as string]: element.phoneSize,
     ['--layer' as string]: String(layer),
@@ -305,9 +336,15 @@ function Bubble({
   useLayoutEffect(measure, [measure])
 
   useEffect(() => {
+    const root = rootRef.current
     window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
-  }, [measure])
+    const observer = root ? new ResizeObserver(measure) : null
+    if (root && observer) observer.observe(root)
+    return () => {
+      window.removeEventListener('resize', measure)
+      observer?.disconnect()
+    }
+  }, [measure, rootRef])
 
   if (!layout) return null
 

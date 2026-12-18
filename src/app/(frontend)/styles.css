@@ -70,12 +70,9 @@ button {
 
 /* ---------- home ---------- */
 
-/* .home {
-  position: relative;
-  min-height: 100vh;
-  padding: 2vw 2vw 4rem;
+.home {
   overflow-x: clip;
-} */
+}
 
 .oel-header{
   position: relative;
@@ -101,14 +98,14 @@ button {
 
 .stage {
   position: relative;
-  min-height: 70vh;
-  overflow: clip;
+  --screen: 70vh;
+  min-height: var(--screen);
 }
 
 .scene-item {
   position: absolute;
   left: var(--x);
-  top: var(--y);
+  top: calc(var(--y) * var(--screen) / 100);
   width: var(--size);
   transform: translate(-50%, -50%);
   z-index: var(--layer);
@@ -621,12 +618,12 @@ a.scene-label {
   }
 
   .stage {
-    min-height: 80vh;
+    --screen: 80vh;
   }
 
   .scene-item {
     left: var(--x-phone);
-    top: var(--y-phone);
+    top: calc(var(--y-phone) * var(--screen) / 100);
     width: var(--size-phone);
   }
 

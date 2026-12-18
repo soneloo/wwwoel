@@ -630,8 +630,14 @@ export interface Home {
          * Może być ujemne albo większe niż 100.
          */
         phoneX: number;
+        /**
+         * 100 to dół pierwszego ekranu. Większa liczba schodzi niżej.
+         */
         phoneY: number;
         wideX: number;
+        /**
+         * 100 to dół pierwszego ekranu. Większa liczba schodzi niżej.
+         */
         wideY: number;
         shape: 'rect' | 'circle';
         transparent?: boolean | null;

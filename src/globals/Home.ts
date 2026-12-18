@@ -150,7 +150,7 @@ export const Home: GlobalConfig = {
               label: 'Telefon Y (%)',
               defaultValue: 50,
               required: true,
-              admin: { step: 1 },
+              admin: { step: 1, description: '100 to dół pierwszego ekranu. Większa liczba schodzi niżej.' },
             },
             {
               name: 'wideX',
@@ -166,7 +166,7 @@ export const Home: GlobalConfig = {
               label: 'Szeroki ekran Y (%)',
               defaultValue: 50,
               required: true,
-              admin: { step: 1 },
+              admin: { step: 1, description: '100 to dół pierwszego ekranu. Większa liczba schodzi niżej.' },
             },
             {
               name: 'center',

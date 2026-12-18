@@ -30,7 +30,7 @@ body {
 }
 
 /* paper surfaces keep dark type; the page itself is light on the sky */
-.trigger,
+.scene-box,
 .bubble,
 .pdf {
   color: var(--ink);
@@ -70,12 +70,9 @@ button {
 
 /* ---------- home ---------- */
 
-/* .home {
-  position: relative;
-  min-height: 100vh;
-  padding: 2vw 2vw 4rem;
+.home {
   overflow-x: clip;
-} */
+}
 
 .oel-header{
   position: relative;
@@ -101,50 +98,103 @@ button {
 
 .stage {
   position: relative;
-  min-height: 70vh;
+  --screen: 70vh;
+  min-height: var(--screen);
 }
 
-.trigger {
+.scene-item {
   position: absolute;
-  width: clamp(110px, 14vw, 170px);
-  aspect-ratio: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 10px;
-  background: var(--paper);
-  border: var(--line);
-  border-radius: 50% 50% 46% 54% / 55% 45% 55% 45%;
-  max-width: 90vw;
+  left: var(--x);
+  top: calc(var(--y) * var(--screen) / 100);
+  width: var(--size, auto);
+  height: var(--size-h, auto);
+  transform: translate(-50%, -50%);
+  z-index: var(--layer);
 }
 
-.trigger.is-open {
-  background: var(--accent);
-  color: var(--paper);
+.scene-hit,
+.scene-label {
+  cursor: default;
 }
 
-.trigger--slot-0 { left: 8%; top: 8%; }
-.trigger--slot-1 { left: 50%; top: 50%; transform: translate(-50%, -50%); }
-.trigger--slot-2 { right: 8%; top: 16%; }
+.scene-hit.is-link,
+.scene-label.is-link {
+  cursor: pointer;
+}
 
-.trigger--image {
-  aspect-ratio: auto;
+button.scene-hit,
+button.scene-label {
+  display: block;
+  margin: 0;
   padding: 0;
-  background: none;
   border: 0;
-  border-radius: 0;
-}
-
-.trigger--image img {
-  width: 100%;
-  height: auto;
-}
-
-.trigger--image.is-open {
   background: none;
   color: inherit;
+  text-align: inherit;
+}
+
+button.scene-hit,
+a.scene-hit {
+  width: 100%;
+}
+
+button.scene-label,
+a.scene-label {
+  width: max-content;
+}
+
+a.scene-hit,
+a.scene-label {
+  display: block;
+  text-decoration: none;
+}
+
+.scene-hit img {
+  width: var(--img-w, 100%);
+  height: var(--img-h, auto);
+  object-fit: contain;
+}
+
+.scene-box {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10%;
+  overflow: auto;
+  max-height: 70vh;
+  text-align: center;
+}
+
+.scene-box .rt p {
+  margin: 0;
+}
+
+.scene-box--circle {
+  aspect-ratio: var(--box-ratio, 1);
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.scene-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: auto;
+  transform: translate(calc(-50% + var(--ox, 0px)), calc(-50% + var(--oy, 0px)));
+  z-index: 2;
+  white-space: nowrap;
+  color: var(--light);
+  text-shadow: 0 0 4px #151b2a, 0 1px 2px #151b2a;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.scene-label:not(.is-link) {
+  pointer-events: none;
 }
 
 .corner-nav {
@@ -245,6 +295,17 @@ button {
 .rt p {
   margin: 0 0 0.7em;
   line-height: 1.5;
+}
+
+.win-trigger {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .win-figure {
@@ -571,11 +632,24 @@ button {
   }
 
   .stage {
-    min-height: 80vh;
+    --screen: 80vh;
   }
 
-  .trigger--slot-0 { left: 4%; top: 6%; }
-  .trigger--slot-2 { right: 4%; top: 6%; }
+  .scene-item {
+    left: var(--x-phone);
+    top: calc(var(--y-phone) * var(--screen) / 100);
+    width: var(--size-phone, auto);
+    height: var(--size-h-phone, auto);
+  }
+
+  .scene-hit img {
+    width: var(--img-w-phone, var(--img-w, 100%));
+    height: var(--img-h-phone, var(--img-h, auto));
+  }
+
+  .scene-box--circle {
+    aspect-ratio: var(--box-ratio-phone, var(--box-ratio, 1));
+  }
 
   .oel-header{
     /* height: 13vh; */

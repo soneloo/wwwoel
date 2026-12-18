@@ -12,7 +12,10 @@ import { Media } from './collections/Media'
 import { Files } from './collections/Files'
 import { Publications } from './collections/Publications'
 import { Items } from './collections/Items'
+import { Windows } from './collections/Windows'
 import { Home } from './globals/Home'
+import { TextColorFeature } from './lexical/textColor/feature.server'
+import { WindowTriggerFeature } from './lexical/windowTrigger/feature.server'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -24,13 +27,15 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Items, Publications, Media, Files, Users],
+  collections: [Items, Publications, Media, Files, Windows, Users],
   globals: [Home],
   i18n: {
     supportedLanguages: { pl, en },
     fallbackLanguage: 'pl',
   },
-  editor: lexicalEditor(),
+  editor: lexicalEditor({
+    features: ({ defaultFeatures }) => [...defaultFeatures, TextColorFeature(), WindowTriggerFeature()],
+  }),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),

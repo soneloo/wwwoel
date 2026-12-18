@@ -47,11 +47,12 @@ export const PasteMediaField: UploadFieldClientComponent = (props) => {
   }
 
   return (
-    <div onMouseEnter={arm} onMouseLeave={disarm} onFocus={arm} onBlur={disarm}>
+    <div className="paste-media" onMouseEnter={arm} onMouseLeave={disarm} onFocus={arm} onBlur={disarm}>
       <UploadField {...props} />
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6 }}>
         <Button
           buttonStyle="pill"
+          margin={false}
           size="small"
           type="button"
           disabled={busy}

@@ -110,6 +110,15 @@ export const Home: GlobalConfig = {
   fields: [
     { name: 'title', type: 'text', label: 'Duży tytuł', defaultValue: 'OEL' },
     {
+      name: 'scenePreview',
+      type: 'ui',
+      admin: {
+        components: {
+          Field: '@/components/ScenePreviewField#ScenePreviewField',
+        },
+      },
+    },
+    {
       name: 'elements',
       type: 'array',
       label: 'Elementy',

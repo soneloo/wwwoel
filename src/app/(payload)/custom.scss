@@ -13,3 +13,71 @@
 .window-trigger {
   text-decoration: underline;
 }
+
+.scene-preview__switch {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.scene-preview__switch button {
+  border: 1px solid var(--theme-elevation-250);
+  background: var(--theme-elevation-0);
+  border-radius: 999px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+
+.scene-preview__switch button.is-active {
+  background: var(--theme-elevation-800);
+  color: var(--theme-elevation-0);
+  border-color: var(--theme-elevation-800);
+}
+
+.scene-preview__hint,
+.scene-preview__empty {
+  margin: 0 0 8px;
+  color: var(--theme-elevation-500);
+  font-size: 12px;
+}
+
+.scene-preview__canvas {
+  position: relative;
+  --screen: 220px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 8px;
+  background:
+    linear-gradient(var(--theme-elevation-100), var(--theme-elevation-100)) 0 var(--screen) / 100% 1px no-repeat,
+    var(--theme-elevation-50);
+  overflow: hidden;
+}
+
+.scene-preview--phone .scene-preview__canvas {
+  --screen: 360px;
+  width: 220px;
+}
+
+.scene-preview__screen {
+  pointer-events: none;
+}
+
+.scene-preview__box {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-height: 28px;
+  max-width: 90%;
+  padding: 4px 8px;
+  border: 1px solid var(--theme-elevation-800);
+  border-radius: 6px;
+  background: var(--theme-elevation-0);
+  color: var(--theme-elevation-800);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.2;
+  cursor: grab;
+  touch-action: none;
+}
+
+.scene-preview__box:active {
+  cursor: grabbing;
+}

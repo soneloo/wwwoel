@@ -14,6 +14,7 @@ import { Publications } from './collections/Publications'
 import { Items } from './collections/Items'
 import { Windows } from './collections/Windows'
 import { Home } from './globals/Home'
+import { WindowTriggerFeature } from './lexical/windowTrigger/feature.server'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -31,7 +32,9 @@ export default buildConfig({
     supportedLanguages: { pl, en },
     fallbackLanguage: 'pl',
   },
-  editor: lexicalEditor(),
+  editor: lexicalEditor({
+    features: ({ defaultFeatures }) => [...defaultFeatures, WindowTriggerFeature()],
+  }),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),

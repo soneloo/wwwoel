@@ -294,6 +294,17 @@ a.scene-label {
   line-height: 1.5;
 }
 
+.win-trigger {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .win-figure {
   margin: 0;
 }

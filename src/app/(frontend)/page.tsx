@@ -17,10 +17,14 @@ export default async function HomePage() {
   const source = home.elements ?? []
 
   const windows = new Map<number, SceneWindow>()
+  const loaded = new Set<number>()
   for (const element of source) {
     remember(windows, element.window)
     remember(windows, element.labelWindow)
+    if (element.window && typeof element.window === 'object') loaded.add(element.window.id)
+    if (element.labelWindow && typeof element.labelWindow === 'object') loaded.add(element.labelWindow.id)
   }
+  await loadTriggeredWindows(payload, windows, loaded, source)
 
   const elements: SceneElement[] = source.map((element, index) => ({
     id: element.id || `element-${index}`,
@@ -58,6 +62,55 @@ export default async function HomePage() {
       </nav>
     </div>
   )
+}
+
+async function loadTriggeredWindows(
+  payload: Awaited<ReturnType<typeof getPayloadClient>>,
+  windows: Map<number, SceneWindow>,
+  loaded: Set<number>,
+  roots: unknown[],
+) {
+  const queue = [...roots]
+  while (queue.length) {
+    const ids = new Set<number>()
+    for (const root of queue) collectWindowIds(root, ids)
+    queue.length = 0
+    const missing = [...ids].filter((id) => !loaded.has(id))
+    if (!missing.length) return
+    const found = await payload.find({
+      collection: 'windows',
+      depth: 2,
+      limit: missing.length,
+      where: { id: { in: missing } },
+    })
+    for (const doc of found.docs) {
+      loaded.add(doc.id)
+      remember(windows, doc)
+      queue.push(doc.content)
+    }
+  }
+}
+
+function collectWindowIds(value: unknown, ids: Set<number>, seen = new WeakSet<object>()) {
+  if (!value || typeof value !== 'object') return
+  if (seen.has(value as object)) return
+  seen.add(value as object)
+  if (Array.isArray(value)) {
+    for (const item of value) collectWindowIds(item, ids, seen)
+    return
+  }
+  const record = value as { type?: string; fields?: { window?: unknown } }
+  if (record.type === 'window-trigger') {
+    const id = windowIdOf(record.fields?.window)
+    if (id) ids.add(id)
+  }
+  for (const child of Object.values(record)) collectWindowIds(child, ids, seen)
+}
+
+function windowIdOf(value: unknown): number | null {
+  if (typeof value === 'number') return value
+  if (value && typeof value === 'object' && 'id' in value && typeof value.id === 'number') return value.id
+  return null
 }
 
 function remember(windows: Map<number, SceneWindow>, value: Element['window']) {

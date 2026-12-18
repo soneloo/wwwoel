@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createContext, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 export type Placement = 'right' | 'left' | 'top' | 'bottom'
 
@@ -42,6 +42,8 @@ export type SceneWindow = {
   placement: Placement
   body: ReactNode
 }
+
+export const WindowOpenContext = createContext<(id: number, anchor: HTMLElement) => void>(() => {})
 
 const GAP = 22
 const EDGE = 8
@@ -109,7 +111,18 @@ export function HomeWindows({
     }
   }, [elements])
 
+  const openFromText = useCallback(
+    (id: number, anchor: HTMLElement) => {
+      const key = anchor.id || `text-${id}`
+      if (!anchor.id) anchor.id = key
+      anchorRefs.current[key] = anchor
+      focusWindow(id, key)
+    },
+    [focusWindow],
+  )
+
   return (
+    <WindowOpenContext.Provider value={openFromText}>
     <div ref={rootRef} className="stage">
       {elements.map((element, index) => (
         <SceneItem
@@ -138,6 +151,7 @@ export function HomeWindows({
         )
       })}
     </div>
+    </WindowOpenContext.Provider>
   )
 }
 
